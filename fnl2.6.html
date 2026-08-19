@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Attendance</title>
+
+<!-- Confetti Effect-এর জন্য লাইব্রেরি -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:#050806;position:relative;overflow-x:hidden}
+button,input{font:inherit}
+button{border:0;cursor:pointer}
+
+/* ================= PAGE OPEN POPUP ANIMATIONS ================= */
+
+@keyframes pagePopIn {
+ 0% {
+  opacity: 0;
+  transform: scale(0.85) translateY(30px);
+ }
+ 100% {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+ }
+}
+
+.login, .home, .light {
+ animation: pagePopIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
+ position: relative;
+ z-index: 2;
+}
+
+.logo, .sub, .quote, .date, .box, .topic-card, .home-plus, .item, .counter, .card, .add {
+ animation: pagePopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.logo { animation-delay: 0.05s; }
+.sub { animation-delay: 0.1s; }
+.date { animation-delay: 0.15s; }
+.quote { animation-delay: 0.2s; }
+.box, .topic-list, .list { animation-delay: 0.25s; }
+.card, .home-actions, .add { animation-delay: 0.3s; }
+
+/* ================= DYNAMIC QUOTES & BACKGROUND MONISHI ================= */
+
+#monishiBg {
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100vw;
+ height: 100vh;
+ background-position: center;
+ background-repeat: no-repeat;
+ background-size: cover;
+ opacity: 0.06;
+ pointer-events: none;
+ z-index: 1;
+ transition: opacity 0.8s ease-in-out, background-image 0.8s ease-in-out;
+ filter: grayscale(100%) contrast(120%);
+}
+
+.quote-container {
+ min-height: 110px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ padding: 10px 15px;
+ margin: 5px auto 15px;
+ max-width: 420px;
+ position: relative;
+ z-index: 3;
+}
+
+.monishi-quote {
+ font-size: 20px;
+ font-weight: 700;
+ line-height: 1.5;
+ color: #ffffff;
+ opacity: 0.35;
+ letter-spacing: 0.5px;
+ transition: opacity 0.8s ease;
+ text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.monishi-author {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ margin-top: 6px;
+ font-size: 13px;
+ font-weight: 600;
+ color: #ffffff;
+ opacity: 0.3;
+}
+
+.author-thumb {
+ width: 22px;
+ height: 22px;
+ border-radius: 50%;
+ border: 1px solid rgba(255, 255, 255, 0.2);
+ object-fit: cover;
+ opacity: 0.5;
+ filter: grayscale(80%);
+}
+
+/* ================= ORIGINAL APP CSS ================= */
+
+.login,.home,.att{
+ min-height:100vh;
+ padding:28px 20px;
+ color:#fff;
+ background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%)
+}
+
+.logo{
+ text-align:center;
+ font-size:27px;
+ font-weight:800;
+ letter-spacing:2px;
+ background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);
+ -webkit-background-clip:text;
+ color:transparent
+}
+
+.sub{
+ text-align:center;
+ color:#789086;
+ font-size:10px;
+ letter-spacing:3px;
+ margin-top:5px
+}
+
+.box,.card{
+ max-width:400px;
+ margin:12px auto;
+ padding:20px;
+ border-radius:22px;
+ background:rgba(255,255,255,.055);
+ border:1px solid rgba(73,255,161,.18);
+ box-shadow:0 15px 40px #0005
+}
+
+.in{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:11px;
+ padding:13px;
+ border-radius:13px;
+ background:#ffffff0a;
+ border:1px solid #ffffff12
+}
+
+.in input{
+ width:100%;
+ border:0;
+ outline:0;
+ background:transparent;
+ color:#fff
+}
+
+.refresh-btn{
+ background:transparent;
+ color:#43ffa9;
+ font-size:18px;
+ padding:0 5px;
+ transition:transform 0.2s ease;
+}
+
+.refresh-btn:active{
+ transform:rotate(180deg) scale(0.9);
+}
+
+.btn{
+ width:100%;
+ padding:13px;
+ border-radius:13px;
+ background:linear-gradient(135deg,#43ffa9,#00b96b,#d4af37);
+ font-weight:800;
+ color:#03150d;
+ transition: transform 0.15s ease;
+}
+
+.btn:active{
+ transform: scale(0.96);
+}
+
+.err{
+ display:none;
+ color:#ff9999;
+ font-size:12px;
+ margin:5px 0 10px;
+ text-align:center
+}
+
+.date{
+ text-align:center;
+ margin:15px auto 5px;
+ padding:12px;
+ border-radius:15px;
+ background:#ffffff09;
+ border:1px solid #45f5a82b;
+ font-size:12px;
+ color:#8cffc4
+}
+
+/* ================= MODIFIED COMPACT NOTICE BOARD (FOOTER POSITION) ================= */
+.notice-card {
+ max-width: 400px;
+ margin: 25px auto 10px;
+ padding: 8px 12px;
+ border-radius: 12px;
+ background: rgba(67, 255, 169, 0.05);
+ border: 1px solid rgba(67, 255, 169, 0.15);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ cursor: pointer;
+ backdrop-filter: blur(5px);
+ transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.notice-card:active {
+ transform: scale(0.98);
+ background: rgba(67, 255, 169, 0.1);
+}
+
+.notice-left {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+
+.notice-icon {
+ font-size: 14px;
+ flex: none;
+}
+
+.notice-text-container {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.notice-title {
+ font-size: 12px;
+ font-weight: 600;
+ color: #a3c2b5;
+}
+
+.notice-badge {
+ font-size: 10px;
+ color: #43ffa9;
+ font-weight: 700;
+ text-transform: uppercase;
+ letter-spacing: 0.5px;
+}
+
+/* NOTICE MODAL CUSTOM STYLES */
+.notice-modal-content {
+ line-height: 1.6;
+ font-size: 13px;
+ color: #d1e6dc;
+}
+
+.notice-section-title {
+ font-size: 14px;
+ font-weight: 800;
+ color: #43ffa9;
+ margin: 14px 0 6px 0;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ border-bottom: 1px dashed rgba(67, 255, 169, 0.2);
+ padding-bottom: 4px;
+}
+
+.notice-list {
+ margin: 0;
+ padding-left: 18px;
+}
+
+.notice-list li {
+ margin-bottom: 6px;
+}
+
+.topic-list{
+ max-width:400px;
+ margin:0 auto;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+
+.topic-card{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:16px 20px;
+ border-radius:20px;
+ background:linear-gradient(135deg,#0b3e27,#06120b);
+ border:1px solid #43ffa955;
+ color:#fff;
+ transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+
+.topic-card:active, .item:active {
+ transform: scale(1.03);
+ box-shadow: 0 12px 30px rgba(67, 255, 169, 0.3);
+}
+
+.topic-info{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ flex:1;
+ cursor:pointer;
+ overflow:hidden;
+}
+
+.topic-icon{
+ font-size:26px;
+ width:45px;
+ height:45px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#06130d;
+ border-radius:12px;
+ border:1px solid #43ffa933;
+ flex:none;
+}
+
+.topic-name{
+ font-size:18px;
+ font-weight:800;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.topic-actions{
+ display:flex;
+ gap:6px;
+ flex:none;
+}
+
+.lock-badge{
+ font-size: 11px;
+ background: rgba(67, 255, 169, 0.15);
+ color: #43ffa9;
+ padding: 4px 8px;
+ border-radius: 8px;
+ border: 1px solid rgba(67, 255, 169, 0.3);
+ flex: none;
+}
+
+.home-actions{
+ max-width:400px;
+ margin:20px auto 14px;
+ display:flex;
+ justify-content:center;
+}
+
+.home-plus{
+ width:100%;
+ height:52px;
+ border-radius:16px;
+ background:linear-gradient(135deg,#f4d27a,#43ffa9,#00b96b);
+ color:#03150d;
+ font-size:16px;
+ font-weight:800;
+ box-shadow:0 8px 25px #0005;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ transition: transform 0.15s ease;
+}
+
+.home-plus:active{
+ transform: scale(0.97);
+}
+
+/* UPDATED SUBJECT LIGHT PAGE STYLES */
+.light{
+ min-height:100vh;
+ padding-bottom:30px;
+ background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%);
+ color:#fff;
+}
+
+.head{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:25px 18px 14px;
+ font-size:19px;
+ font-weight:800;
+ color:#43ffa9;
+}
+
+.head .topic-title-header {
+ background: linear-gradient(90deg, #f4d27a, #43ffa9, #d4af37);
+ -webkit-background-clip: text;
+ color: transparent;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+}
+
+.back{
+ background:none;
+ font-size:28px;
+ color:#43ffa9;
+ transition: transform 0.15s ease;
+}
+
+.back:active{
+ transform: scale(0.85);
+}
+
+.list{padding:0 17px}
+
+.item{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin-bottom:10px;
+ padding:13px 10px;
+ border-radius:18px;
+ background:linear-gradient(135deg,#061a10,#0b4b30,#0c7550,#050b08);
+ color:#fff;
+ box-shadow:0 8px 22px #16472d22;
+ border: 1px solid rgba(67, 255, 169, 0.2);
+ transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+
+.ico{
+ width:49px;
+ height:49px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:14px;
+ background:#06130d;
+ border:1px solid #55ffad44;
+ font-size:23px;
+ flex:none
+}
+
+.info{
+ flex:1;
+ min-width:0;
+ cursor:pointer;
+}
+
+.name{
+ font-weight:800;
+ font-size:15px;
+ color: #ffffff;
+}
+
+.small{
+ font-size:11px;
+ color:#b8dcca;
+ margin-top:3px
+}
+
+.bar{
+ height:3px;
+ margin-top:8px;
+ border-radius:9px;
+ background:#ffffff18;
+ overflow:hidden
+}
+
+.fill{
+ height:100%;
+ background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)
+}
+
+.iconbtn{
+ width:32px;
+ height:32px;
+ border-radius:10px;
+ background:#ffffff12;
+ color:#b8ffe0;
+ flex:none;
+ transition: transform 0.15s ease;
+}
+
+.iconbtn:active{
+ transform: scale(0.85);
+}
+
+.del{color:#ffaaa9}
+
+.add{
+ width:100%;
+ padding:14px;
+ border-radius:16px;
+ background:linear-gradient(135deg,#d4af37,#43ffa9,#00b96b);
+ font-weight:800;
+ color:#03150d;
+ margin-top:4px;
+ transition: transform 0.15s ease;
+}
+
+.add:active{
+ transform: scale(0.97);
+}
+
+.modal{
+ position:fixed;
+ inset:0;
+ background:#000b;
+ backdrop-filter:blur(8px);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ z-index:200
+}
+
+.pop{
+ width:100%;
+ max-width:400px;
+ max-height:92vh;
+ overflow:auto;
+ padding:22px;
+ border-radius:23px;
+ background:linear-gradient(145deg,#07150f,#0c2b1c,#050c08);
+ color:#fff;
+ border:1px solid #49ffa144;
+ animation: popupShow 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popupShow {
+ from { transform: scale(0.8); opacity: 0; }
+ to { transform: scale(1); opacity: 1; }
+}
+
+.pop h2{margin:0 0 5px}
+
+.hint{
+ font-size:11px;
+ color:#91a89b;
+ margin-bottom:15px
+}
+
+.editinput{
+ width:100%;
+ padding:13px;
+ border-radius:12px;
+ border:1px solid #49ffa133;
+ background:#ffffff0a;
+ color:#fff;
+ outline:0;
+ margin-bottom:14px
+}
+
+.preview{
+ width:58px;
+ height:58px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:15px;
+ background:#ffffff0a;
+ font-size:28px;
+ margin-bottom:10px
+}
+
+.emojis{
+ display:grid;
+ grid-template-columns:repeat(8,1fr);
+ gap:6px;
+ max-height:150px;
+ overflow:auto;
+ margin-bottom:16px
+}
+
+.emojis button{
+ aspect-ratio:1;
+ border-radius:8px;
+ background:#ffffff0a;
+ font-size:20px;
+ transition: transform 0.15s ease;
+}
+
+.emojis button:active{
+ transform: scale(1.2);
+}
+
+.row{
+ display:flex;
+ gap:9px
+}
+
+.row button{
+ flex:1;
+ padding:12px;
+ border-radius:11px;
+ font-weight:800;
+ transition: transform 0.15s ease;
+}
+
+.row button:active{
+ transform: scale(0.95);
+}
+
+.cancel{
+ background:#ffffff12;
+ color:#fff
+}
+
+.save{
+ background:#23ee91;
+ color:#03150d
+}
+
+.att{padding:25px 18px; position:relative; z-index:2;}
+
+.atthead{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:24px
+}
+
+.atticon{
+ width:50px;
+ height:50px;
+ border-radius:14px;
+ background:#07160e;
+ border:1px solid #43ffa944;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:25px
+}
+
+.atttitle{
+ font-size:22px;
+ font-weight:800
+}
+
+.counter{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:12px 0;
+ padding:16px;
+ border-radius:17px;
+ background:#ffffff09;
+ border:1px solid #49ffa122;
+}
+
+.controls{
+ display:flex;
+ align-items:center;
+ gap:14px
+}
+
+.circle{
+ width:32px;
+ height:32px;
+ border-radius:50%;
+ background:#ffffff12;
+ color:#fff;
+ font-size:20px;
+ transition: transform 0.15s ease;
+}
+
+.circle:active{
+ transform: scale(1.2);
+}
+
+.plus{
+ background:#35ee98;
+ color:#03150d
+}
+
+.num{
+ min-width:25px;
+ text-align:center;
+ font-size:23px
+}
+
+.percent{
+ text-align:center;
+ font-size:55px;
+ font-weight:900;
+ margin:18px 0;
+ background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1);
+ -webkit-background-clip:text;
+ color:transparent
+}
+
+.pbar{
+ height:6px;
+ background:#ffffff12;
+ border-radius:9px;
+ overflow:hidden
+}
+
+.pfill{
+ height:100%;
+ background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)
+}
+
+@media(max-width:380px){
+ .emojis{grid-template-columns:repeat(7,1fr)}
+}
+
+/* ================= SPLASH CSS ================= */
+
+#startupSplash{
+ position:fixed;
+ inset:0;
+ z-index:1000000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 50% 38%,#16472d 0%,#08150e 42%,#020403 100%);
+ transition:opacity .7s ease,visibility .7s ease
+}
+
+#startupSplash.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none
+}
+
+.splashGlow{
+ position:absolute;
+ width:260px;
+ height:260px;
+ border-radius:50%;
+ background:#43ffa9;
+ filter:blur(90px);
+ opacity:.16;
+ animation:splashGlow 2s ease-in-out infinite alternate
+}
+
+@keyframes splashGlow{
+ from{transform:scale(.8);opacity:.10}
+ to{transform:scale(1.2);opacity:.22}
+}
+
+.aiScene{
+ position:relative;
+ width:300px;
+ text-align:center;
+ z-index:2
+}
+
+.aiRobot{
+ position:relative;
+ width:118px;
+ height:150px;
+ margin:0 auto 24px;
+ animation:robotFloat 2.2s ease-in-out infinite
+}
+
+@keyframes robotFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-9px)}
+}
+
+.aiHead{
+ position:absolute;
+ top:5px;
+ left:21px;
+ width:76px;
+ height:72px;
+ border-radius:28px 28px 25px 25px;
+ background:linear-gradient(145deg,#e8fff5,#9cebc7 45%,#46d89b);
+ border:2px solid #72ffc3;
+ box-shadow:0 0 20px #43ffa966,inset 0 0 15px #ffffffaa
+}
+
+.aiHair{
+ position:absolute;
+ top:-7px;
+ left:13px;
+ width:91px;
+ height:38px;
+ border-radius:30px 30px 12px 12px;
+ background:linear-gradient(135deg,#071b12,#0d4c31,#20d98b);
+ border:1px solid #43ffa988
+}
+
+.aiEyes{
+ position:absolute;
+ top:35px;
+ left:18px;
+ right:18px;
+ display:flex;
+ justify-content:space-between
+}
+
+.aiEye{
+ width:12px;
+ height:7px;
+ border-radius:50%;
+ background:#082c1d;
+ box-shadow:0 0 8px #43ffa9;
+ animation:blink 4s infinite
+}
+
+@keyframes blink{
+ 0%,46%,50%,100%{transform:scaleY(1)}
+ 48%{transform:scaleY(.15)}
+}
+
+.aiSmile{
+ position:absolute;
+ left:29px;
+ bottom:13px;
+ width:18px;
+ height:8px;
+ border-bottom:2px solid #087548;
+ border-radius:50%
+}
+
+.aiBody{
+ position:absolute;
+ top:78px;
+ left:28px;
+ width:62px;
+ height:68px;
+ border-radius:22px 22px 15px 15px;
+ background:linear-gradient(145deg,#0a3a25,#0c7550,#082016);
+ border:1px solid #43ffa988;
+ box-shadow:0 10px 25px #0008,inset 0 0 15px #43ffa922
+}
+
+.aiCore{
+ position:absolute;
+ top:20px;
+ left:22px;
+ width:18px;
+ height:18px;
+ border-radius:50%;
+ background:#43ffa9;
+ box-shadow:0 0 8px #43ffa9,0 0 22px #43ffa9;
+ animation:corePulse 1.2s infinite
+}
+
+@keyframes corePulse{
+ 50%{transform:scale(1.25);opacity:.65}
+}
+
+.aiArm{
+ position:absolute;
+ top:87px;
+ width:18px;
+ height:52px;
+ border-radius:12px;
+ background:linear-gradient(#0c7550,#092719);
+ border:1px solid #43ffa955
+}
+
+.aiArm.left{
+ left:7px;
+ transform:rotate(12deg)
+}
+
+.aiArm.right{
+ right:7px;
+ transform-origin: top center;
+ animation: saluteAnim 2.5s ease-in-out infinite;
+}
+
+@keyframes saluteAnim {
+ 0% {
+  transform: rotate(-12deg);
+ }
+ 35%, 65% {
+  transform: translateY(-55px) translateX(-22px) rotate(-135deg);
+ }
+ 100% {
+  transform: rotate(-12deg);
+ }
+}
+
+.data{
+ position:absolute;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:#43ffa9;
+ box-shadow:0 0 12px #43ffa9;
+ animation:dataFloat 2.5s infinite
+}
+
+.data.d1{left:25px;top:30px;animation-delay:.2s}
+.data.d2{right:22px;top:55px;animation-delay:.7s}
+.data.d3{left:4px;top:100px;animation-delay:1s}
+.data.d4{right:2px;top:120px;animation-delay:1.4s}
+
+@keyframes dataFloat{
+ 0%{transform:translateY(25px) scale(.4);opacity:0}
+ 30%{opacity:1}
+ 100%{transform:translateY(-45px) scale(-1);opacity:0}
+}
+
+.splashTitle{
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:2px;
+ background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);
+ -webkit-background-clip:text;
+ color:transparent
+}
+
+.splashSub{
+ margin-top:8px;
+ font-size:10px;
+ letter-spacing:4px;
+ color:#7eaa96
+}
+
+.splashLoading{
+ width:170px;
+ height:3px;
+ margin:22px auto 0;
+ border-radius:10px;
+ overflow:hidden;
+ background:#ffffff14
+}
+
+.splashLoadingBar{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#43ffa9,#42e6ff,#d4af37);
+ animation:loading 2.5s ease forwards
+}
+
+@keyframes loading{
+ to{width:100%}
+}
+
+.splashStatus{
+ margin-top:10px;
+ font-size:10px;
+ color:#759486;
+ letter-spacing:1px
+}
+
+/* ================= NAVIGATION TABS & GAME STYLES ================= */
+.main-nav-tabs {
+ display: flex;
+ max-width: 400px;
+ margin: 10px auto 15px;
+ background: rgba(255,255,255,0.06);
+ border-radius: 16px;
+ padding: 4px;
+ border: 1px solid rgba(67, 255, 169, 0.2);
+}
+
+.nav-tab-btn {
+ flex: 1;
+ padding: 10px;
+ text-align: center;
+ background: transparent;
+ color: #8aab9e;
+ font-weight: 800;
+ font-size: 14px;
+ border-radius: 12px;
+ transition: all 0.3s ease;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+}
+
+.nav-tab-btn.active {
+ background: linear-gradient(135deg, #43ffa9, #00b96b);
+ color: #03150d;
+ box-shadow: 0 4px 15px rgba(67, 255, 169, 0.3);
+}
+
+.game-card-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ max-width: 400px;
+ margin: 0 auto;
+}
+
+.game-card {
+ background: linear-gradient(145deg, #0b3e27, #06120b);
+ border: 1px solid rgba(67, 255, 169, 0.3);
+ border-radius: 18px;
+ padding: 18px;
+ text-align: center;
+ cursor: pointer;
+ transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card:active {
+ transform: scale(0.96);
+}
+
+.game-card-icon {
+ font-size: 38px;
+ margin-bottom: 8px;
+}
+
+.game-card-title {
+ font-size: 15px;
+ font-weight: 800;
+ color: #fff;
+}
+
+.game-container {
+ max-width: 400px;
+ margin: 0 auto;
+ background: rgba(255,255,255,0.05);
+ border-radius: 20px;
+ border: 1px solid rgba(67, 255, 169, 0.2);
+ padding: 15px;
+ text-align: center;
+}
+
+#snakeCanvas {
+ background: #030a06;
+ border: 2px solid #43ffa9;
+ border-radius: 12px;
+ display: block;
+ margin: 10px auto;
+}
+
+.puzzle-board {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 6px;
+ max-width: 280px;
+ margin: 15px auto;
+}
+
+.puzzle-tile {
+ aspect-ratio: 1;
+ background: linear-gradient(135deg, #0e5c39, #072b1a);
+ border: 1px solid #43ffa966;
+ border-radius: 10px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 20px;
+ font-weight: 800;
+ color: #fff;
+ cursor: pointer;
+ user-select: none;
+}
+
+.puzzle-tile.empty {
+ background: transparent;
+ border: 1px dashed rgba(255,255,255,0.1);
+}
+
+.game-btn-controls {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 8px;
+ max-width: 180px;
+ margin: 10px auto;
+}
+
+.game-btn-controls button {
+ background: rgba(255,255,255,0.1);
+ color: #fff;
+ padding: 12px;
+ font-size: 18px;
+ border-radius: 10px;
+ border: 1px solid #43ffa944;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- DYNAMIC MONISHI BACKGROUND IMAGE -->
+<div id="monishiBg"></div>
+
+<!-- BACKGROUND AUDIO -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+</audio>
+
+<!-- MAIN APP -->
+<div id="app"></div>
+
+<!-- SPLASH SCREEN -->
+<div id="startupSplash">
+ <div class="splashGlow"></div>
+ <div class="aiScene">
+  <div class="aiRobot">
+   <div class="data d1"></div>
+   <div class="data d2"></div>
+   <div class="data d3"></div>
+   <div class="data d4"></div>
+   <div class="aiHead">
+    <div class="aiHair"></div>
+    <div class="aiEyes">
+     <div class="aiEye"></div>
+     <div class="aiEye"></div>
+    </div>
+    <div class="aiSmile"></div>
+   </div>
+   <div class="aiArm left"></div>
+   <div class="aiArm right"></div>
+   <div class="aiBody">
+    <div class="aiCore"></div>
+   </div>
+  </div>
+  <div class="splashTitle">YOUR ATTENDANCE</div>
+  <div class="splashSub">SMART WORKSPACE</div>
+  <div class="splashLoading">
+   <div class="splashLoadingBar"></div>
+  </div>
+  <div class="splashStatus" id="splashStatus">Preparing your workspace...</div>
+ </div>
+</div>
+
+<script>
+// CURRENT APP VERSION
+const APP_VERSION = "1.0.0";
+
+const VERSION_CHECK_URL = "https://raw.githubusercontent.com/username/repository/main/version.json"; 
+const DEFAULT_UPDATE_URL = "https://example.com/download-app.apk";
+
+let updateAvailable = false;
+let latestUpdateUrl = DEFAULT_UPDATE_URL;
+
+// FALLBACK PREVIEW IMAGE
+const FALLBACK_IMAGE = "https://picsum.photos/800/1200?blur=5";
+
+// MONISHI BANIS AND IMAGES LIST
+const monishiList = [
+ {
+  quote: "“উঠো, জাগো এবং লক্ষ্যে না পৌঁছানো পর্যন্ত থেমো না।”",
+  author: "স্বামী বিবেকানন্দ",
+  image: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Swami_Vivekananda_1893_Chicago_portrait.jpg"
+ },
+ {
+  quote: "“যদি তোর ডাক শুনে কেউ না আসে তবে একলা চলো রে।”",
+  author: "রবীন্দ্রনাথ ঠাকুর",
+  image: "https://upload.wikimedia.org/wikipedia/commons/8/8d/Rabindranath_Tagore_in_1909.jpg"
+ },
+ {
+  quote: "“স্বপ্ন তা নয় যা তুমি ঘুমানোর পর দেখো, স্বপ্ন সেটাই যা তোমাকে ঘুমাতে দেয় না।”",
+  author: "এ.পি.জে. আব্দুল কালাম",
+  image: "https://upload.wikimedia.org/wikipedia/commons/b/b0/A._P._J._Abdul_Kalam.jpg"
+ },
+ {
+  quote: "“তুমি আমাকে রক্ত দাও, আমি তোমাদের স্বাধীনতা দেব!”",
+  author: "নেতাজি সুভাষচন্দ্র বসু",
+  image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Subhas_Chandra_Bose_NRB.jpg"
+ },
+ {
+  quote: "“বিদ্যা অপেক্ষা বিনয় প্রধান।”",
+  author: "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+  image: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Ishwar_Chandra_Vidyasagar.jpg"
+ },
+ {
+  quote: "“অসতো মা সদগময়, তমসো মা জ্যোতির্গময়।”",
+  author: "উপনিষদ বাণী",
+  image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Swami_Vivekananda_1893.jpg"
+ }
+];
+
+let currentMonishiIndex = 0;
+let monishiTimer = null;
+
+function startMonishiRotation() {
+ if (monishiTimer) clearInterval(monishiTimer);
+ updateMonishiDisplay();
+ monishiTimer = setInterval(() => {
+  currentMonishiIndex = (currentMonishiIndex + 1) % monishiList.length;
+  updateMonishiDisplay();
+ }, 5000);
+}
+
+function updateMonishiDisplay() {
+ const bgElem = document.getElementById("monishiBg");
+ const quoteTextElem = document.getElementById("quoteText");
+ const quoteAuthorElem = document.getElementById("quoteAuthor");
+ const current = monishiList[currentMonishiIndex];
+
+ const imgSrc = current.image || FALLBACK_IMAGE;
+
+ if (screen === "att") {
+  if (bgElem) bgElem.style.backgroundImage = 'none';
+  return;
+ }
+
+ if (bgElem) {
+  bgElem.style.backgroundImage = `url('${imgSrc}')`;
+ }
+
+ if (quoteTextElem && quoteAuthorElem) {
+  quoteTextElem.style.opacity = '0';
+  setTimeout(() => {
+   quoteTextElem.innerText = current.quote;
+   quoteAuthorElem.innerHTML = `<img src="${imgSrc}" class="author-thumb" onerror="this.src='${FALLBACK_IMAGE}'" alt="${current.author}"> — ${current.author}`;
+   quoteTextElem.style.opacity = '0.35';
+  }, 300);
+ }
+}
+
+function getQuoteContainerHTML() {
+ if (screen === "att") return "";
+
+ const current = monishiList[currentMonishiIndex];
+ const imgSrc = current.image || FALLBACK_IMAGE;
+ return `
+ <div class="quote-container">
+  <div id="quoteText" class="monishi-quote">${current.quote}</div>
+  <div id="quoteAuthor" class="monishi-author">
+   <img src="${imgSrc}" class="author-thumb" onerror="this.src='${FALLBACK_IMAGE}'" alt="${current.author}"> — ${current.author}
+  </div>
+ </div>`;
+}
+
+// EMOJI LIST
+const emojis = [
+"📚","🏫","🎓","📖","🧮","🔬","🧪","📐","✏️","📝",
+"⚙️","⚡","🏭","🔌","🔋","💻","🖥️","📱","🔧","🛠️",
+"🧰","☀️","💡","🚆","🌱","🌿","🔥","💧","🚗","🚀",
+"✈️","🏠","🏢","🎯","⭐","💎","🎨","🎵","📡","📊",
+"📈","🌍","🧠","📕","📘","📗","🧑‍🏫","🧑‍🎓"
+];
+
+const LOCKED_TOPIC_ID = "tuition_default";
+
+// DEFAULT TOPICS
+const defaultTopics = [
+ { id: LOCKED_TOPIC_ID, name: "TUITION ATTENDANCE", icon: "📚", isLocked: true }
+];
+
+// STATE MANAGEMENT
+let topics = load("topics", defaultTopics);
+let currentTopic = null;
+let subjects = [];
+let selectedSubject = null;
+let screen = "login";
+let currentHomeTab = "attendance"; // "attendance" or "game"
+let activeGame = null; // "snake" or "puzzle"
+
+// USER NAME HELPER FUNCTIONS
+function getUserName() {
+ return localStorage.getItem("userFirstName") || "";
+}
+
+function setUserName(name) {
+ localStorage.setItem("userFirstName", name.trim());
+}
+
+// MODAL STATE
+let modalType = ""; 
+let editTargetId = null;
+let editEmoji = "📚";
+
+// MUSIC CONTROL SYSTEM
+let musicInterval = null;
+let userInteracted = false;
+
+/* ================= HISTORY & BACK BUTTON HANDLING ================= */
+
+function navigateTo(targetScreen, extraData = {}) {
+  if (history.state?.screen !== targetScreen || history.state?.topicId !== (currentTopic ? currentTopic.id : null) || history.state?.subjectId !== (selectedSubject ? selectedSubject.id : null)) {
+    history.pushState({ screen: targetScreen, ...extraData }, "");
+  }
+}
+
+window.addEventListener("popstate", function (event) {
+  if (modalType) {
+    closeModal();
+    return;
+  }
+
+  if (event.state && event.state.screen) {
+    screen = event.state.screen;
+    if (event.state.topicId) {
+      currentTopic = topics.find(t => t.id === event.state.topicId) || null;
+      if (currentTopic) {
+        subjects = loadSubjectsForTopic(currentTopic.id);
+      }
+    } else {
+      currentTopic = null;
+    }
+    
+    if (event.state.subjectId) {
+      selectedSubject = subjects.find(s => s.id === event.state.subjectId) || null;
+    } else {
+      selectedSubject = null;
+    }
+    
+    render(false);
+  } else {
+    goHome(false);
+  }
+});
+
+function initMusicAutoplay() {
+ const handleInteraction = () => {
+  if (!userInteracted) {
+   userInteracted = true;
+   if (screen !== "att") {
+    playMusic(screen === "topic" ? 0.15 : 0.5);
+   }
+  }
+ };
+ window.addEventListener('click', handleInteraction, { once: true });
+ window.addEventListener('touchstart', handleInteraction, { once: true });
+}
+
+function playMusic(targetVolume = 0.5) {
+ const audio = document.getElementById("bgMusic");
+ if (!audio) return;
+ 
+ if (audio.paused && userInteracted) {
+  audio.play().catch(() => {});
+ }
+ 
+ clearInterval(musicInterval);
+ musicInterval = setInterval(() => {
+  if (Math.abs(audio.volume - targetVolume) < 0.02) {
+   audio.volume = targetVolume;
+   clearInterval(musicInterval);
+  } else if (audio.volume < targetVolume) {
+   audio.volume = Math.min(1, audio.volume + 0.02);
+  } else {
+   audio.volume = Math.max(0, audio.volume - 0.02);
+  }
+ }, 50);
+}
+
+function fadeOutMusic() {
+ const audio = document.getElementById("bgMusic");
+ if (!audio) return;
+ 
+ clearInterval(musicInterval);
+ musicInterval = setInterval(() => {
+  if (audio.volume <= 0.02) {
+   audio.volume = 0;
+   audio.pause();
+   clearInterval(musicInterval);
+  } else {
+   audio.volume = Math.max(0, audio.volume - 0.02);
+  }
+ }, 50);
+}
+
+function load(key, defaultValue) {
+ try {
+  return JSON.parse(localStorage.getItem(key)) || JSON.parse(JSON.stringify(defaultValue));
+ } catch(e) {
+  return JSON.parse(JSON.stringify(defaultValue));
+ }
+}
+
+function saveTopics() {
+ localStorage.setItem("topics", JSON.stringify(topics));
+}
+
+function loadSubjectsForTopic(topicId) {
+ return load("subjects_" + topicId, []);
+}
+
+function saveSubjectsForTopic(topicId) {
+ localStorage.setItem("subjects_" + topicId, JSON.stringify(subjects));
+}
+
+function esc(s) {
+ return String(s).replace(/[&<>"']/g, x => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+ }[x]));
+}
+
+function att(topicId, subjectId) {
+ return load("att_" + topicId + "_" + subjectId, {total:0, attended:0});
+}
+
+function dateBox() {
+ let d = new Date();
+ return `<div class="date">
+ 📅 ${d.toLocaleDateString("bn-BD",{
+  year:"numeric", month:"long", day:"numeric", weekday:"long"
+ })}
+ </div>`;
+}
+
+function loggedToday() {
+ const last = localStorage.getItem("lastLoginAt");
+ if(!last) return false;
+ return Date.now() - Number(last) < 12 * 60 * 60 * 1000;
+}
+
+function markLogin() {
+ localStorage.setItem("lastLoginAt", String(Date.now()));
+}
+
+let captchaAnswer = 0;
+
+function makeCaptcha() {
+ const a = Math.floor(Math.random() * 10) + 1;
+ const b = Math.floor(Math.random() * 10) + 1;
+ captchaAnswer = a + b;
+ return `${a} + ${b} = ?`;
+}
+
+function refreshCaptcha() {
+ render();
+}
+
+/* ================= UPDATE SYSTEM ================= */
+
+async function checkAppVersion() {
+ try {
+  const response = await fetch(VERSION_CHECK_URL);
+  if (!response.ok) return;
+  const data = await response.json();
+  
+  if (data.version && data.version !== APP_VERSION) {
+   updateAvailable = true;
+   latestUpdateUrl = data.download_url || DEFAULT_UPDATE_URL;
+  }
+ } catch (error) {
+  console.log("Version check skipped or offline mode active.");
+ }
+}
+
+function updateView() {
+ return `
+ <div class="modal" style="z-index: 10000000;">
+  <div class="pop" style="text-align: center;">
+   <div style="font-size:45px;margin-bottom:10px;">🚀</div>
+   <h2>নতুন আপডেট পাওয়া গেছে!</h2>
+   <div class="hint" style="margin-top:10px;font-size:13px;line-height:1.5;">
+    অ্যাপটির একটি নতুন ভার্সন অবমুক্ত করা হয়েছে। নতুন ফিচার ব্যবহার করতে ও অ্যাপটি আনলক করতে এখনই আপডেট করুন।
+   </div>
+   <div class="row" style="margin-top:20px;">
+    <button type="button" class="cancel" onclick="closeUpdateModal()">Cancel</button>
+    <button type="button" class="save" onclick="performUpdate()">Update Now</button>
+   </div>
+  </div>
+ </div>`;
+}
+
+function performUpdate() {
+ window.location.href = latestUpdateUrl;
+}
+
+function closeUpdateModal() {
+ alert("অ্যাপটি ব্যবহার করতে হলে অবশ্যই আপডেট করতে হবে।");
+}
+
+/* ================= NOTICE FUNCTIONS ================= */
+
+function openNoticeModal() {
+ modalType = "noticeInfo";
+ render(false);
+}
+
+/* ================= GAMES LOGIC ================= */
+
+// SNAKE GAME LOGIC
+let snakeTimer = null;
+let snake = [];
+let food = {x: 0, y: 0};
+let dx = 10, dy = 0;
+let snakeScore = 0;
+
+function startSnakeGame() {
+ activeGame = "snake";
+ render();
+ setTimeout(() => {
+  const canvas = document.getElementById("snakeCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  snake = [{x: 150, y: 150}, {x: 140, y: 150}, {x: 130, y: 150}];
+  dx = 10; dy = 0; snakeScore = 0;
+  generateFood();
+  if (snakeTimer) clearInterval(snakeTimer);
+  snakeTimer = setInterval(() => drawSnakeGame(canvas, ctx), 100);
+ }, 100);
+}
+
+function generateFood() {
+ food.x = Math.floor(Math.random() * 28) * 10;
+ food.y = Math.floor(Math.random() * 28) * 10;
+}
+
+function changeSnakeDir(direction) {
+ if (direction === 'UP' && dy === 0) { dx = 0; dy = -10; }
+ if (direction === 'DOWN' && dy === 0) { dx = 0; dy = 10; }
+ if (direction === 'LEFT' && dx === 0) { dx = -10; dy = 0; }
+ if (direction === 'RIGHT' && dx === 0) { dx = 10; dy = 0; }
+}
+
+function drawSnakeGame(canvas, ctx) {
+ if (!canvas) return;
+ ctx.fillStyle = "#030a06";
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ snake.forEach((part, i) => {
+  ctx.fillStyle = i === 0 ? "#43ffa9" : "#20d98b";
+  ctx.fillRect(part.x, part.y, 9, 9);
+ });
+
+ ctx.fillStyle = "#f4d27a";
+ ctx.fillRect(food.x, food.y, 9, 9);
+
+ const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+ 
+ if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height || snakeSelfCollision(head)) {
+  clearInterval(snakeTimer);
+  alert("Game Over! Score: " + snakeScore);
+  startSnakeGame();
+  return;
+ }
+
+ snake.unshift(head);
+ if (head.x === food.x && head.y === food.y) {
+  snakeScore += 10;
+  const sElem = document.getElementById("snakeScore");
+  if(sElem) sElem.innerText = snakeScore;
+  generateFood();
+ } else {
+  snake.pop();
+ }
+}
+
+function snakeSelfCollision(head) {
+ return snake.some((part, index) => index !== 0 && part.x === head.x && part.y === head.y);
+}
+
+// PUZZLE GAME LOGIC
+let puzzleBoard = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+
+function startPuzzleGame() {
+ activeGame = "puzzle";
+ shufflePuzzle();
+ render();
+}
+
+function shufflePuzzle() {
+ for (let i = puzzleBoard.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [puzzleBoard[i], puzzleBoard[j]] = [puzzleBoard[j], puzzleBoard[i]];
+ }
+}
+
+function movePuzzleTile(index) {
+ const emptyIdx = puzzleBoard.indexOf(0);
+ const validMoves = [index - 1, index + 1, index - 4, index + 4];
+ 
+ if (validMoves.includes(emptyIdx)) {
+  if ((index % 4 === 0 && emptyIdx === index - 1) || (index % 4 === 3 && emptyIdx === index + 1)) return;
+  [puzzleBoard[index], puzzleBoard[emptyIdx]] = [puzzleBoard[emptyIdx], puzzleBoard[index]];
+  render();
+ }
+}
+
+/* ================= VIEWS ================= */
+
+function login() {
+ const savedName = getUserName();
+ return `
+ <div class="login">
+  <div class="logo">WELCOME TO<br>YOUR ATTENDANCE</div>
+  <div class="sub">PERSONAL WORKSPACE</div>
+  ${getQuoteContainerHTML()}
+  ${dateBox()}
+  <form class="box" id="loginForm">
+   <div class="in">
+    👤
+    <input id="firstNameInput" type="text" placeholder="Enter 1st Name..." value="${esc(savedName)}" required>
+   </div>
+   <div class="in">
+    ➕
+    <input id="captcha" inputmode="numeric" placeholder="${makeCaptcha()}">
+    <button type="button" class="refresh-btn" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button>
+   </div>
+   <p id="e" class="err">ভুল তথ্য অথবা ভুল CAPTCHA দিয়েছেন!</p>
+   <button class="btn">Sign in</button>
+  </form>
+ </div>`;
+}
+
+function home() {
+ const userName = getUserName();
+ const welcomeHeader = userName ? `WELCOME TO<br>${esc(userName.toUpperCase())}'S ATTENDANCE` : `WELCOME TO<br>YOUR ATTENDANCE`;
+
+ return `
+ <div class="home">
+  <div class="logo">${welcomeHeader}</div>
+  <div class="sub">PERSONAL WORKSPACE</div>
+  ${dateBox()}
+  ${getQuoteContainerHTML()}
+
+  <!-- MAIN NAVIGATION TABS -->
+  <div class="main-nav-tabs">
+   <button class="nav-tab-btn ${currentHomeTab === 'attendance' ? 'active' : ''}" onclick="switchHomeTab('attendance')">
+    🏠 Home
+   </button>
+   <button class="nav-tab-btn ${currentHomeTab === 'game' ? 'active' : ''}" onclick="switchHomeTab('game')">
+    🎮 Game
+   </button>
+  </div>
+
+  ${currentHomeTab === 'attendance' ? renderAttendanceHub() : renderGameHub()}
+
+  <!-- COMPACT FOOTER NOTICE BAR -->
+  <div class="notice-card" onclick="openNoticeModal()">
+   <div class="notice-left">
+    <span class="notice-icon">📢</span>
+    <div class="notice-text-container">
+     <span class="notice-title">অ্যাপ নির্দেশিকা ও সুবিধা</span>
+    </div>
+   </div>
+   <span class="notice-badge">INFO ℹ️</span>
+  </div>
+ </div>`;
+}
+
+function renderAttendanceHub() {
+ return `
+  <div class="topic-list">
+   ${topics.map((t, index) => {
+    const isLocked = t.id === LOCKED_TOPIC_ID || t.isLocked;
+    return `
+    <div class="topic-card" style="animation-delay: ${0.2 + (index * 0.08)}s">
+     <div class="topic-info" onclick="openTopic('${t.id}')">
+      <div class="topic-icon">${t.icon}</div>
+      <div class="topic-name">${esc(t.name)}</div>
+     </div>
+     <div class="topic-actions">
+      ${isLocked ? `
+       <span class="lock-badge">🔒 Default</span>
+      ` : `
+       <button class="iconbtn" onclick="openTopicModal(event, '${t.id}')">✎</button>
+       <button class="iconbtn del" onclick="deleteTopic(event, '${t.id}')">×</button>
+      `}
+     </div>
+    </div>`;
+   }).join('')}
+  </div>
+
+  <div class="home-actions">
+   <button class="home-plus" onclick="openAddTopicModal()">
+    <span>➕ Add New Topic</span>
+   </button>
+  </div>`;
+}
+
+function renderGameHub() {
+ if (activeGame === "snake") {
+  return `
+  <div class="game-container">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <button class="iconbtn" onclick="activeGame=null;render();">‹ Back</button>
+    <div style="font-weight:800;color:#43ffa9;">Score: <span id="snakeScore">0</span></div>
+   </div>
+   <canvas id="snakeCanvas" width="280" height="280"></canvas>
+   <div class="game-btn-controls">
+    <div></div>
+    <button onclick="changeSnakeDir('UP')">▲</button>
+    <div></div>
+    <button onclick="changeSnakeDir('LEFT')">◄</button>
+    <button onclick="changeSnakeDir('DOWN')">▼</button>
+    <button onclick="changeSnakeDir('RIGHT')">►</button>
+   </div>
+  </div>`;
+ }
+
+ if (activeGame === "puzzle") {
+  return `
+  <div class="game-container">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <button class="iconbtn" onclick="activeGame=null;render();">‹ Back</button>
+    <div style="font-weight:800;color:#43ffa9;">Mind Puzzle</div>
+   </div>
+   <div class="puzzle-board">
+    ${puzzleBoard.map((val, idx) => `
+     <div class="puzzle-tile ${val === 0 ? 'empty' : ''}" onclick="movePuzzleTile(${idx})">
+      ${val !== 0 ? val : ''}
+     </div>
+    `).join('')}
+   </div>
+   <button class="add" onclick="shufflePuzzle();render();">Reset Puzzle</button>
+  </div>`;
+ }
+
+ return `
+  <div class="game-card-grid">
+   <div class="game-card" onclick="startSnakeGame()">
+    <div class="game-card-icon">🐍</div>
+    <div class="game-card-title">Snake Game</div>
+   </div>
+   <div class="game-card" onclick="startPuzzleGame()">
+    <div class="game-card-icon">🧩</div>
+    <div class="game-card-title">Mind Puzzle</div>
+   </div>
+  </div>`;
+}
+
+function switchHomeTab(tab) {
+ currentHomeTab = tab;
+ activeGame = null;
+ if (snakeTimer) clearInterval(snakeTimer);
+ render();
+}
+
+function topicView() {
+ if (!currentTopic) return '';
+ return `
+ <div class="light">
+  <div class="head">
+   <button class="back" onclick="goHome()">‹</button>
+   <div class="topic-title-header">${currentTopic.icon} ${esc(currentTopic.name)}</div>
+  </div>
+  ${getQuoteContainerHTML()}
+  <div class="list">
+   ${subjects.map((s, index) => {
+    const a = att(currentTopic.id, s.id);
+    const p = a.total ? Math.round((a.attended / a.total) * 100) : 0;
+    return `
+    <div class="item" style="animation-delay: ${0.15 + (index * 0.05)}s">
+     <div class="ico">${s.icon}</div>
+     <div class="info" onclick="openAtt('${s.id}')">
+      <div class="name">${esc(s.name)}</div>
+      <div class="small">Attended: ${a.attended}/${a.total} (${p}%)</div>
+      <div class="bar"><div class="fill" style="width:${p}%"></div></div>
+     </div>
+     <button class="iconbtn" onclick="openEditSubjectModal('${s.id}')">✎</button>
+     <button class="iconbtn del" onclick="deleteSubject('${s.id}')">×</button>
+    </div>`;
+   }).join('')}
+   <button class="add" onclick="openAddSubjectModal()">+ Add Subject</button>
+  </div>
+ </div>`;
+}
+
+function attView() {
+ if (!currentTopic || !selectedSubject) return '';
+ const a = att(currentTopic.id, selectedSubject.id);
+ const p = a.total ? Math.round((a.attended / a.total) * 100) : 0;
+
+ return `
+ <div class="att">
+  <div class="head" style="padding:0 0 15px 0;">
+   <button class="back" onclick="goTopic()">${esc('‹')}</button>
+   <div style="font-size:16px;">${currentTopic.icon} ${esc(currentTopic.name)}</div>
+  </div>
+  
+  <div class="atthead">
+   <div class="atticon">${selectedSubject.icon}</div>
+   <div class="atttitle">${esc(selectedSubject.name)}</div>
+  </div>
+
+  ${getQuoteContainerHTML()}
+
+  <!-- টোটাল ক্লাস উপরে দেওয়া হলো -->
+  <div class="counter">
+   <div>Total Classes</div>
+   <div class="controls">
+    <button class="circle" onclick="updateAtt(0, -1, false)">-</button>
+    <div class="num">${a.total}</div>
+    <button class="circle plus" onclick="updateAtt(0, 1, false)">+</button>
+   </div>
+  </div>
+
+  <!-- ক্লাস অ্যাটেনডেন্স নিচে দেওয়া হলো -->
+  <div class="counter">
+   <div>Classes Attended</div>
+   <div class="controls">
+    <button class="circle" onclick="updateAtt(-1, 0, false)">-</button>
+    <div class="num">${a.attended}</div>
+    <button class="circle plus" onclick="updateAtt(1, 0, true)">+</button>
+   </div>
+  </div>
+
+  <div class="percent">${p}%</div>
+  <div class="pbar"><div class="pfill" style="width:${p}%"></div></div>
+ </div>`;
+}
+
+function modalView() {
+ if (!modalType) return '';
+
+ if (modalType === 'noticeInfo') {
+  return `
+  <div class="modal" onclick="closeModal(event)">
+   <div class="pop" onclick="event.stopPropagation()">
+    <h2>📢 অ্যাপ নোটিস ও নির্দেশিকা</h2>
+    <div class="hint">Your Attendance - Smart Personal Workspace</div>
+    
+    <div class="notice-modal-content">
+     <div class="notice-section-title">🎯 অ্যাপটি মূলত কিসের জন্য তৈরি?</div>
+     <p style="margin: 4px 0 10px 0;">
+      এই অ্যাপটি মূলত শিক্ষার্থী এবং পেশাজীবীদের উপস্থিতি (Attendance) নিখুঁতভাবে ট্র্যাক করা ও দৈনন্দিন পড়ালেখা/কাজের হিসাব সহজ করার জন্য একটি প্রিমিয়াম পার্সোনাল ওয়ার্কস্পেস হিসেবে তৈরি করা হয়েছে।
+     </p>
+
+     <div class="notice-section-title">⚡ অ্যাপের মূল সুবিধাসমূহ:</div>
+     <ul class="notice-list">
+      <li><b>অটো পার্সোনালাইজেশন:</b> লগইন করার পর আপনার নামে ওয়ার্কস্পেস সাজিয়ে নেয়।</li>
+      <li><b>মনীষী বাণী ও মিউজিক:</b> কাজের মনোযোগ বাড়াতে ব্যাকগ্রাউন্ডে চমৎকার মনীষী বাণী এবং রিল্যাক্সিং ব্যাকগ্রাউন্ড মিউজিক।</li>
+      <li><b>ক্লাস পার্সেন্টেজ হিসাব:</b> আপনার উপস্থিতির রিয়েল-টাইম শতক (Percentage) হিসেব করে দেখায়।</li>
+      <li><b>কনফেটি সেলিব্রেশন:</b> ক্লাসে উপস্থিতি যুক্ত করলে সুন্দর অ্যানিমেশন সহ সেলিব্রেশন!</li>
+      <li><b>ব্রেইন গেমস:</b> কাজের ফাঁকে ক্লান্তি দূর করতে Snake Game এবং Mind Puzzle গেম সুবিধা।</li>
+     </ul>
+
+     <div class="notice-section-title">🗺️ কোথায় কি পাবেন ও অপশন সমূহের কাজ:</div>
+     <ul class="notice-list">
+      <li><b>📚 Topics Card:</b> নির্দিষ্ট ক্যাটাগরি (যেমন: Tuition, College, Coaching)। এখানে ক্লিক করে ভেতরে সাবজেক্ট যুক্ত করা যায়।</li>
+      <li><b>➕ Add New Topic:</b> নিজের ইচ্ছেমতো নতুন কোনো টপিক বা ক্যাটাগরি যুক্ত করার সুবিধা।</li>
+      <li><b>📖 Subject Details:</b> টপিকের ভেতরে ঢুকে আলাদা আলাদা সাবজেক্ট এবং এর উপস্থিতি ডায়নামিক ভাবে হিসাব করা।</li>
+      <li><b>🎮 Game Tab:</b> হোমে থাকা 'Game' ট্যাবে ক্লিক করে Snake Game বা Puzzle খেলে মাইন্ড ফ্রেশ করতে পারবেন।</li>
+      <li><b>✎ & × বাটনে কাজ:</b> টপিক বা সাবজেক্ট এডিট করতে '✎' এবং ডিলিট করতে '×' ব্যবহার করুন।</li>
+     </ul>
+    </div>
+
+    <div class="row" style="margin-top:20px;">
+     <button type="button" class="save" style="width:100%;" onclick="closeModal()">ঠিক আছে (Close)</button>
+    </div>
+   </div>
+  </div>`;
+ }
+
+ let title = "Add";
+ if (modalType === 'addTopic') title = "Add New Topic";
+ else if (modalType === 'editTopic') title = "Edit Topic";
+ else if (modalType === 'addSubject') title = "Add New Subject";
+ else if (modalType === 'editSubject') title = "Edit Subject";
+
+ let currentName = "";
+ if (modalType === 'editTopic') {
+  const t = topics.find(x => x.id === editTargetId);
+  if (t) currentName = t.name;
+ } else if (modalType === 'editSubject') {
+  const s = subjects.find(x => x.id === editTargetId);
+  if (s) currentName = s.name;
+ }
+
+ return `
+ <div class="modal" onclick="closeModal(event)">
+  <div class="pop" onclick="event.stopPropagation()">
+   <h2>${title}</h2>
+   <div class="hint">Select an icon and type a title</div>
+   <div class="preview">${editEmoji}</div>
+   <input type="text" class="editinput" id="modalInput" value="${esc(currentName)}" placeholder="Enter Name...">
+   <div class="emojis">
+    ${emojis.map(e => `<button type="button" onclick="selectEmoji('${e}')">${e}</button>`).join('')}
+   </div>
+   <div class="row">
+    <button type="button" class="cancel" onclick="closeModal()">Cancel</button>
+    <button type="button" class="save" onclick="saveModal()">Save</button>
+   </div>
+  </div>
+ </div>`;
+}
+
+/* ================= RENDER & CONTROLLERS ================= */
+
+function render(pushHistory = true) {
+ const app = document.getElementById("app");
+ let html = "";
+
+ updateMonishiDisplay();
+
+ if (updateAvailable) {
+  html = updateView();
+  app.innerHTML = html;
+  return;
+ }
+
+ if (screen === "login") {
+  html = login();
+  playMusic(0.5);
+  if (pushHistory) navigateTo("login");
+ } else if (screen === "home") {
+  html = home();
+  playMusic(0.5);
+  if (pushHistory) navigateTo("home");
+ } else if (screen === "topic") {
+  html = topicView();
+  playMusic(0.15);
+  if (pushHistory) navigateTo("topic", { topicId: currentTopic ? currentTopic.id : null });
+ } else if (screen === "att") {
+  html = attView();
+  fadeOutMusic();
+  if (pushHistory) navigateTo("att", { topicId: currentTopic ? currentTopic.id : null, subjectId: selectedSubject ? selectedSubject.id : null });
+ }
+
+ html += modalView();
+ app.innerHTML = html;
+
+ if (screen === "login") {
+  const form = document.getElementById("loginForm");
+  if (form) {
+   form.onsubmit = function(e) {
+    e.preventDefault();
+    const nameVal = document.getElementById("firstNameInput").value.trim();
+    const val = parseInt(document.getElementById("captcha").value, 10);
+    
+    if (nameVal && val === captchaAnswer) {
+     setUserName(nameVal);
+     markLogin();
+     screen = "home";
+     render();
+    } else {
+     document.getElementById("e").style.display = "block";
+    }
+   };
+  }
+ }
+}
+
+function openTopic(id) {
+ currentTopic = topics.find(t => t.id === id);
+ if (currentTopic) {
+  subjects = loadSubjectsForTopic(currentTopic.id);
+  screen = "topic";
+  render();
+ }
+}
+
+function goHome(pushHistory = true) {
+ screen = "home";
+ currentTopic = null;
+ selectedSubject = null;
+ render(pushHistory);
+}
+
+function goTopic(pushHistory = true) {
+ screen = "topic";
+ selectedSubject = null;
+ render(pushHistory);
+}
+
+function openAtt(subId) {
+ selectedSubject = subjects.find(s => s.id === subId);
+ if (selectedSubject) {
+  screen = "att";
+  render();
+ }
+}
+
+function triggerCelebration() {
+ if (typeof confetti === 'function') {
+  confetti({
+   particleCount: 50,
+   spread: 60,
+   origin: { y: 0.2 },
+   colors: ['#43ffa9', '#f4d27a', '#42e6ff', '#d4af37']
+  });
+ }
+}
+
+function updateAtt(attChange, totalChange, isPlus = false) {
+ if (!currentTopic || !selectedSubject) return;
+ const key = "att_" + currentTopic.id + "_" + selectedSubject.id;
+ const data = att(currentTopic.id, selectedSubject.id);
+
+ // নতুন টোটাল ক্লাস হিসাব
+ data.total = Math.max(0, data.total + totalChange);
+
+ // নতুন অ্যাটেনডেন্স হিসাব করা এবং সীমা নির্ধারণ করা
+ let newAttended = Math.max(0, data.attended + attChange);
+
+ // লজিক: অ্যাটেনডেন্স কখনই টোটাল ক্লাসের চেয়ে বেশি হতে পারবে না
+ if (newAttended > data.total) {
+  newAttended = data.total;
+ }
+
+ // যদি টোটাল ক্লাস কমিয়ে দেওয়া হয় যা বর্তমান অ্যাটেনডেন্সের চেয়ে কম, তাহলে অ্যাটেনডেন্সও স্বয়ংক্রিয়ভাবে কমে যাবে
+ if (data.attended > data.total) {
+  data.attended = data.total;
+ } else {
+  data.attended = newAttended;
+ }
+
+ localStorage.setItem(key, JSON.stringify(data));
+ 
+ if (isPlus && attChange > 0 && data.attended <= data.total) {
+  triggerCelebration();
+ }
+ 
+ render(false);
+}
+
+/* MODAL CONTROLLERS */
+
+function selectEmoji(e) {
+ editEmoji = e;
+ render(false);
+}
+
+function openAddTopicModal() {
+ modalType = "addTopic";
+ editTargetId = null;
+ editEmoji = "📚";
+ render(false);
+}
+
+function openTopicModal(e, id) {
+ e.stopPropagation();
+ const t = topics.find(x => x.id === id);
+ if (!t || t.isLocked) return;
+ modalType = "editTopic";
+ editTargetId = id;
+ editEmoji = t.icon;
+ render(false);
+}
+
+function deleteTopic(e, id) {
+ e.stopPropagation();
+ const t = topics.find(x => x.id === id);
+ if (!t || t.isLocked) return;
+ if (confirm("Are you sure you want to delete this topic?")) {
+  topics = topics.filter(x => x.id !== id);
+  saveTopics();
+  localStorage.removeItem("subjects_" + id);
+  render(false);
+ }
+}
+
+function openAddSubjectModal() {
+ modalType = "addSubject";
+ editTargetId = null;
+ editEmoji = "📖";
+ render(false);
+}
+
+function openEditSubjectModal(id) {
+ const s = subjects.find(x => x.id === id);
+ if (!s) return;
+ modalType = "editSubject";
+ editTargetId = id;
+ editEmoji = s.icon;
+ render(false);
+}
+
+function deleteSubject(id) {
+ if (confirm("Are you sure you want to delete this subject?")) {
+  subjects = subjects.filter(x => x.id !== id);
+  saveSubjectsForTopic(currentTopic.id);
+  render(false);
+ }
+}
+
+function closeModal(e) {
+ modalType = "";
+ editTargetId = null;
+ render(false);
+}
+
+function saveModal() {
+ const input = document.getElementById("modalInput");
+ const val = input ? input.value.trim() : "";
+ if (!val) return;
+
+ if (modalType === "addTopic") {
+  const newTopicId = "topic_" + Date.now();
+  const newTopic = {
+   id: newTopicId,
+   name: val,
+   icon: editEmoji,
+   isLocked: false
+  };
+  topics.push(newTopic);
+  saveTopics();
+  localStorage.setItem("subjects_" + newTopicId, JSON.stringify([]));
+ } else if (modalType === "editTopic") {
+  const t = topics.find(x => x.id === editTargetId);
+  if (t && !t.isLocked) {
+   t.name = val;
+   t.icon = editEmoji;
+   saveTopics();
+  }
+ } else if (modalType === "addSubject") {
+  const newSub = {
+   id: "sub_" + Date.now(),
+   name: val,
+   icon: editEmoji
+  };
+  subjects.push(newSub);
+  saveSubjectsForTopic(currentTopic.id);
+ } else if (modalType === "editSubject") {
+  const s = subjects.find(x => x.id === editTargetId);
+  if (s) {
+   s.name = val;
+   s.icon = editEmoji;
+   saveSubjectsForTopic(currentTopic.id);
+  }
+ }
+
+ closeModal();
+}
+
+/* INITIALIZATION */
+
+window.addEventListener("DOMContentLoaded", async () => {
+ initMusicAutoplay();
+ startMonishiRotation();
+ document.getElementById("splashStatus").innerText = "Checking for updates...";
+ await checkAppVersion();
+
+ if (loggedToday()) {
+  screen = "home";
+ }
+ render();
+
+ setTimeout(() => {
+  const splash = document.getElementById("startupSplash");
+  if (splash) splash.classList.add("hide");
+ }, 2200);
+});
+</script>
+
+</body>
+</html>
