@@ -4,1816 +4,347 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Your Attendance</title>
-
-<!-- Confetti Effect-এর জন্য লাইব্রেরি -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Arial,sans-serif;background:#050806;position:relative;overflow-x:hidden}
-button,input,textarea{font:inherit}
-button{border:0;cursor:pointer}
-
-/* ================= PAGE OPEN POPUP ANIMATIONS ================= */
-
-@keyframes pagePopIn {
- 0% {
-  opacity: 0;
-  transform: scale(0.85) translateY(30px);
- }
- 100% {
-  opacity: 1;
-  transform: scale(1) translateY(0);
- }
-}
-
-.login, .home, .light {
- animation: pagePopIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
- position: relative;
- z-index: 2;
-}
-
-.logo, .sub, .date, .box, .topic-card, .home-plus, .item, .counter, .card, .add {
- animation: pagePopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-.logo { animation-delay: 0.05s; }
-.sub { animation-delay: 0.1s; }
-.date { animation-delay: 0.15s; }
-.box, .topic-list, .list { animation-delay: 0.25s; }
-.card, .home-actions, .add { animation-delay: 0.3s; }
-
-/* ================= ORIGINAL APP CSS ================= */
-
-.login,.home,.att{
- min-height:100vh;
- padding:28px 20px 80px;
- color:#fff;
- background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%)
-}
-
-.logo{
- text-align:center;
- font-size:27px;
- font-weight:800;
- letter-spacing:2px;
- background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);
- -webkit-background-clip:text;
- color:transparent
-}
-
-.sub{
- text-align:center;
- color:#789086;
- font-size:10px;
- letter-spacing:3px;
- margin-top:5px
-}
-
-.box,.card{
- max-width:400px;
- margin:12px auto;
- padding:20px;
- border-radius:22px;
- background:rgba(255,255,255,.055);
- border:1px solid rgba(73,255,161,.18);
- box-shadow:0 15px 40px #0005
-}
-
-.in{
- display:flex;
- align-items:center;
- gap:10px;
- margin-bottom:11px;
- padding:13px;
- border-radius:13px;
- background:#ffffff0a;
- border:1px solid #ffffff12
-}
-
-.in input{
- width:100%;
- border:0;
- outline:0;
- background:transparent;
- color:#fff
-}
-
-.refresh-btn{
- background:transparent;
- color:#43ffa9;
- font-size:18px;
- padding:0 5px;
- transition:transform 0.2s ease;
-}
-
-.refresh-btn:active{
- transform:rotate(180deg) scale(0.9);
-}
-
-.btn{
- width:100%;
- padding:13px;
- border-radius:13px;
- background:linear-gradient(135deg,#43ffa9,#00b96b,#d4af37);
- font-weight:800;
- color:#03150d;
- transition: transform 0.15s ease;
-}
-
-.btn:active{
- transform: scale(0.96);
-}
-
-.err{
- display:none;
- color:#ff9999;
- font-size:12px;
- margin:5px 0 10px;
- text-align:center
-}
-
-.date{
- text-align:center;
- margin:15px auto 15px;
- padding:12px;
- border-radius:15px;
- background:#ffffff09;
- border:1px solid #45f5a82b;
- font-size:12px;
- color:#8cffc4
-}
-
-/* ================= CORNER FLOATING NOTICE BUTTON ================= */
-.notice-icon-btn {
- position: absolute;
- top: 15px;
- right: 15px;
- width: 36px;
- height: 36px;
- border-radius: 50%;
- background: rgba(67, 255, 169, 0.15);
- border: 1px solid rgba(67, 255, 169, 0.4);
- color: #43ffa9;
- font-size: 18px;
- font-weight: bold;
- display: flex;
- align-items: center;
- justify-content: center;
- z-index: 10;
- transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.notice-icon-btn:active {
- transform: scale(0.9);
- background: rgba(67, 255, 169, 0.3);
-}
-
-/* NOTICE MODAL CUSTOM STYLES */
-.notice-modal-content {
- line-height: 1.6;
- font-size: 13px;
- color: #d1e6dc;
-}
-
-.notice-section-title {
- font-size: 14px;
- font-weight: 800;
- color: #43ffa9;
- margin: 14px 0 6px 0;
- display: flex;
- align-items: center;
- gap: 6px;
- border-bottom: 1px dashed rgba(67, 255, 169, 0.2);
- padding-bottom: 4px;
-}
-
-.notice-list {
- margin: 0;
- padding-left: 18px;
-}
-
-.notice-list li {
- margin-bottom: 6px;
-}
-
-.topic-list{
- max-width:400px;
- margin:0 auto;
- display:flex;
- flex-direction:column;
- gap:12px;
-}
-
-.topic-card{
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:16px 20px;
- border-radius:20px;
- background:linear-gradient(135deg,#0b3e27,#06120b);
- border:1px solid #43ffa955;
- color:#fff;
- transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
-}
-
-.topic-card:active, .item:active {
- transform: scale(1.03);
- box-shadow: 0 12px 30px rgba(67, 255, 169, 0.3);
-}
-
-.topic-info{
- display:flex;
- align-items:center;
- gap:14px;
- flex:1;
- cursor:pointer;
- overflow:hidden;
-}
-
-.topic-icon{
- font-size:26px;
- width:45px;
- height:45px;
- display:flex;
- align-items:center;
- justify-content:center;
- background:#06130d;
- border-radius:12px;
- border:1px solid #43ffa933;
- flex:none;
-}
-
-.topic-name{
- font-size:18px;
- font-weight:800;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
-}
-
-.topic-actions{
- display:flex;
- gap:6px;
- flex:none;
-}
-
-.lock-badge{
- font-size: 11px;
- background: rgba(67, 255, 169, 0.15);
- color: #43ffa9;
- padding: 4px 8px;
- border-radius: 8px;
- border: 1px solid rgba(67, 255, 169, 0.3);
- flex: none;
-}
-
-.home-actions{
- max-width:400px;
- margin:20px auto 14px;
- display:flex;
- justify-content:center;
-}
-
-.home-plus{
- width:100%;
- height:52px;
- border-radius:16px;
- background:linear-gradient(135deg,#f4d27a,#43ffa9,#00b96b);
- color:#03150d;
- font-size:16px;
- font-weight:800;
- box-shadow:0 8px 25px #0005;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:8px;
- transition: transform 0.15s ease;
-}
-
-.home-plus:active{
- transform: scale(0.97);
-}
-
-/* UPDATED SUBJECT LIGHT PAGE STYLES */
-.light{
- min-height:100vh;
- padding-bottom:30px;
- background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%);
- color:#fff;
-}
-
-.head{
- display:flex;
- align-items:center;
- gap:8px;
- padding:25px 18px 14px;
- font-size:19px;
- font-weight:800;
- color:#43ffa9;
-}
-
-.head .topic-title-header {
- background: linear-gradient(90deg, #f4d27a, #43ffa9, #d4af37);
- -webkit-background-clip: text;
- color: transparent;
- text-transform: uppercase;
- letter-spacing: 1px;
-}
-
-.back{
- background:none;
- font-size:28px;
- color:#43ffa9;
- transition: transform 0.15s ease;
-}
-
-.back:active{
- transform: scale(0.85);
-}
-
-.list{padding:0 17px}
-
-.item{
- display:flex;
- align-items:center;
- gap:9px;
- margin-bottom:10px;
- padding:13px 10px;
- border-radius:18px;
- background:linear-gradient(135deg,#061a10,#0b4b30,#0c7550,#050b08);
- color:#fff;
- box-shadow:0 8px 22px #16472d22;
- border: 1px solid rgba(67, 255, 169, 0.2);
- transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
-}
-
-.ico{
- width:49px;
- height:49px;
- display:flex;
- align-items:center;
- justify-content:center;
- border-radius:14px;
- background:#06130d;
- border:1px solid #55ffad44;
- font-size:23px;
- flex:none
-}
-
-.info{
- flex:1;
- min-width:0;
- cursor:pointer;
-}
-
-.name{
- font-weight:800;
- font-size:15px;
- color: #ffffff;
-}
-
-.small{
- font-size:11px;
- color:#b8dcca;
- margin-top:3px
-}
-
-.bar{
- height:3px;
- margin-top:8px;
- border-radius:9px;
- background:#ffffff18;
- overflow:hidden
-}
-
-.fill{
- height:100%;
- background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)
-}
-
-.iconbtn{
- width:32px;
- height:32px;
- border-radius:10px;
- background:#ffffff12;
- color:#b8ffe0;
- flex:none;
- transition: transform 0.15s ease;
-}
-
-.iconbtn:active{
- transform: scale(0.85);
-}
-
-.del{color:#ffaaa9}
-
-.add{
- width:100%;
- padding:14px;
- border-radius:16px;
- background:linear-gradient(135deg,#d4af37,#43ffa9,#00b96b);
- font-weight:800;
- color:#03150d;
- margin-top:4px;
- transition: transform 0.15s ease;
-}
-
-.add:active{
- transform: scale(0.97);
-}
-
-.modal{
- position:fixed;
- inset:0;
- background:#000b;
- backdrop-filter:blur(8px);
- display:flex;
- align-items:center;
- justify-content:center;
- padding:18px;
- z-index:200
-}
-
-.pop{
- width:100%;
- max-width:400px;
- max-height:92vh;
- overflow:auto;
- padding:22px;
- border-radius:23px;
- background:linear-gradient(145deg,#07150f,#0c2b1c,#050c08);
- color:#fff;
- border:1px solid #49ffa144;
- animation: popupShow 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popupShow {
- from { transform: scale(0.8); opacity: 0; }
- to { transform: scale(1); opacity: 1; }
-}
-
-.pop h2{margin:0 0 5px}
-
-.hint{
- font-size:11px;
- color:#91a89b;
- margin-bottom:15px
-}
-
-.editinput{
- width:100%;
- padding:13px;
- border-radius:12px;
- border:1px solid #49ffa133;
- background:#ffffff0a;
- color:#fff;
- outline:0;
- margin-bottom:14px
-}
-
-.preview{
- width:58px;
- height:58px;
- display:flex;
- align-items:center;
- justify-content:center;
- border-radius:15px;
- background:#ffffff0a;
- font-size:28px;
- margin-bottom:10px
-}
-
-.emojis{
- display:grid;
- grid-template-columns:repeat(8,1fr);
- gap:6px;
- max-height:150px;
- overflow:auto;
- margin-bottom:16px
-}
-
-.emojis button{
- aspect-ratio:1;
- border-radius:8px;
- background:#ffffff0a;
- font-size:20px;
- transition: transform 0.15s ease;
-}
-
-.emojis button:active{
- transform: scale(1.2);
-}
-
-.row{
- display:flex;
- gap:9px
-}
-
-.row button{
- flex:1;
- padding:12px;
- border-radius:11px;
- font-weight:800;
- transition: transform 0.15s ease;
-}
-
-.row button:active{
- transform: scale(0.95);
-}
-
-.cancel{
- background:#ffffff12;
- color:#fff
-}
-
-.save{
- background:#23ee91;
- color:#03150d
-}
-
-.att{padding:25px 18px; position:relative; z-index:2;}
-
-.atthead{
- display:flex;
- align-items:center;
- gap:10px;
- margin-bottom:24px
-}
-
-.atticon{
- width:50px;
- height:50px;
- border-radius:14px;
- background:#07160e;
- border:1px solid #43ffa944;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:25px
-}
-
-.atttitle{
- font-size:22px;
- font-weight:800
-}
-
-.counter{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin:12px 0;
- padding:16px;
- border-radius:17px;
- background:#ffffff09;
- border:1px solid #49ffa122;
-}
-
-.controls{
- display:flex;
- align-items:center;
- gap:14px
-}
-
-.circle{
- width:32px;
- height:32px;
- border-radius:50%;
- background:#ffffff12;
- color:#fff;
- font-size:20px;
- transition: transform 0.15s ease;
-}
-
-.circle:active{
- transform: scale(1.2);
-}
-
-.plus{
- background:#35ee98;
- color:#03150d
-}
-
-.num{
- min-width:25px;
- text-align:center;
- font-size:23px
-}
-
-.percent{
- text-align:center;
- font-size:55px;
- font-weight:900;
- margin:18px 0;
- background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1);
- -webkit-background-clip:text;
- color:transparent
-}
-
-.pbar{
- height:6px;
- background:#ffffff12;
- border-radius:9px;
- overflow:hidden
-}
-
-.pfill{
- height:100%;
- background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)
-}
-
-@media(max-width:380px){
- .emojis{grid-template-columns:repeat(7,1fr)}
-}
-
-/* ================= PREMIUM CHARACTER SPLASH CSS ================= */
-
-#startupSplash{
- position:fixed;
- inset:0;
- z-index:1000000;
- display:flex;
- align-items:center;
- justify-content:center;
- overflow:hidden;
- background: radial-gradient(circle at 50% 38%,#16472d 0%,#08150e 42%,#020403 100%);
- transition:opacity .7s ease,visibility .7s ease;
-}
-
-#startupSplash.hide{
- opacity:0;
- visibility:hidden;
- pointer-events:none;
-}
-
-.splashGlow{
- position:absolute;
- width:280px;
- height:280px;
- border-radius:50%;
- background:#43ffa9;
- filter:blur(100px);
- opacity:.2;
- animation:splashGlow 2.5s ease-in-out infinite alternate;
-}
-
-@keyframes splashGlow{
- from{transform:scale(.8);opacity:.12;}
- to{transform:scale(1.3);opacity:.28;}
-}
-
-.aiScene{
- position:relative;
- width:300px;
- text-align:center;
- z-index:2;
- display: flex;
- flex-direction: column;
- align-items: center;
-}
-
-/* PREMIUM 3D BOT CHARACTER ANIMATION */
-.botWrapper {
- width: 110px;
- height: 110px;
- position: relative;
- margin-bottom: 20px;
- animation: floatBot 3s ease-in-out infinite alternate;
-}
-
-@keyframes floatBot {
- 0% { transform: translateY(0px) rotate(0deg); }
- 50% { transform: translateY(-12px) rotate(-2deg); }
- 100% { transform: translateY(-4px) rotate(2deg); }
-}
-
-.botHead {
- width: 90px;
- height: 75px;
- background: linear-gradient(145deg, #184e32, #0b2116);
- border: 2px solid #43ffa9;
- border-radius: 28px;
- position: absolute;
- top: 10px;
- left: 10px;
- box-shadow: 0 0 25px rgba(67, 255, 169, 0.4), inset 0 0 10px rgba(67, 255, 169, 0.2);
- display: flex;
- justify-content: center;
- align-items: center;
- flex-direction: column;
- overflow: hidden;
-}
-
-.botAntenna {
- width: 4px;
- height: 16px;
- background: #43ffa9;
- position: absolute;
- top: -14px;
- left: 53px;
- border-radius: 2px;
-}
-
-.botAntennaBall {
- width: 10px;
- height: 10px;
- background: #d4af37;
- border-radius: 50%;
- position: absolute;
- top: -22px;
- left: 50px;
- box-shadow: 0 0 10px #d4af37;
- animation: antennaGlow 1.5s infinite alternate;
-}
-
-@keyframes antennaGlow {
- 0% { background: #d4af37; box-shadow: 0 0 5px #d4af37; }
- 100% { background: #43ffa9; box-shadow: 0 0 15px #43ffa9; }
-}
-
-.botFace {
- width: 70px;
- height: 42px;
- background: #030a06;
- border-radius: 16px;
- display: flex;
- align-items: center;
- justify-content: space-evenly;
- border: 1px solid rgba(67, 255, 169, 0.3);
- position: relative;
-}
-
-.botEye {
- width: 14px;
- height: 14px;
- background: #43ffa9;
- border-radius: 50%;
- box-shadow: 0 0 12px #43ffa9;
- animation: blinkEye 4s infinite;
-}
-
-@keyframes blinkEye {
- 0%, 90%, 100% { transform: scaleY(1); }
- 95% { transform: scaleY(0.1); }
-}
-
-.botMouth {
- width: 18px;
- height: 4px;
- background: #42e6ff;
- border-radius: 4px;
- position: absolute;
- bottom: 6px;
- box-shadow: 0 0 8px #42e6ff;
-}
-
-.botEars {
- position: absolute;
- width: 106px;
- height: 20px;
- top: 38px;
- left: 2px;
- display: flex;
- justify-content: space-between;
-}
-
-.ear {
- width: 8px;
- height: 20px;
- background: #43ffa9;
- border-radius: 4px;
-}
-
-.botShadow {
- width: 70px;
- height: 10px;
- background: rgba(0, 0, 0, 0.5);
- border-radius: 50%;
- margin-top: -10px;
- margin-bottom: 15px;
- filter: blur(4px);
- animation: shadowScale 3s ease-in-out infinite alternate;
-}
-
-@keyframes shadowScale {
- 0% { transform: scale(1); opacity: 0.6; }
- 100% { transform: scale(0.6); opacity: 0.2; }
-}
-
-.splashTitle{
- font-size:26px;
- font-weight:900;
- letter-spacing:2px;
- background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);
- -webkit-background-clip:text;
- color:transparent
-}
-
-.splashSub{
- margin-top:8px;
- font-size:10px;
- letter-spacing:4px;
- color:#7eaa96
-}
-
-.splashLoading{
- width:170px;
- height:3px;
- margin:22px auto 0;
- border-radius:10px;
- overflow:hidden;
- background:#ffffff14
-}
-
-.splashLoadingBar{
- width:0%;
- height:100%;
- background:linear-gradient(90deg,#43ffa9,#42e6ff,#d4af37);
- animation:loading 2.5s ease forwards
-}
-
-@keyframes loading{
- to{width:100%}
-}
-
-.splashStatus{
- margin-top:10px;
- font-size:10px;
- color:#759486;
- letter-spacing:1px
-}
-
-/* ================= BOTTOM NAVIGATION TABS ================= */
-.bottom-nav-tabs {
- position: fixed;
- bottom: 0;
- left: 0;
- right: 0;
- max-width: 440px;
- margin: 0 auto;
- background: rgba(5, 12, 8, 0.95);
- border-top: 1px solid rgba(67, 255, 169, 0.2);
- display: flex;
- justify-content: space-around;
- padding: 8px 10px;
- backdrop-filter: blur(10px);
- z-index: 100;
-}
-
-.nav-tab-btn {
- flex: 1;
- padding: 8px;
- text-align: center;
- background: transparent;
- color: #8aab9e;
- font-weight: 800;
- font-size: 13px;
- border-radius: 12px;
- transition: all 0.3s ease;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- gap: 4px;
-}
-
-.nav-tab-btn.active {
- background: linear-gradient(135deg, #43ffa9, #00b96b);
- color: #03150d;
- box-shadow: 0 4px 15px rgba(67, 255, 169, 0.3);
-}
-
-/* ================= NOTES SECTION STYLES ================= */
-.notes-container {
- max-width: 400px;
- margin: 0 auto;
-}
-
-.note-card {
- background: linear-gradient(135deg,#0b3e27,#06120b);
- border: 1px solid rgba(67, 255, 169, 0.3);
- border-radius: 16px;
- padding: 14px 16px;
- margin-bottom: 12px;
- display: flex;
- flex-direction: column;
- gap: 8px;
- position: relative;
-}
-
-.note-date {
- font-size: 10px;
- color: #43ffa9;
- font-weight: bold;
-}
-
-.note-text {
- font-size: 14px;
- color: #e0f2eb;
- white-space: pre-wrap;
- word-break: break-word;
- line-height: 1.4;
-}
-
-.note-actions {
- display: flex;
- justify-content: flex-end;
- gap: 8px;
- margin-top: 4px;
-}
-
-.note-textarea {
- width: 100%;
- min-height: 100px;
- background: rgba(255,255,255,0.06);
- border: 1px solid rgba(67, 255, 169, 0.3);
- border-radius: 12px;
- padding: 12px;
- color: #fff;
- outline: none;
- resize: vertical;
- margin-bottom: 10px;
-}
-
+button,input,textarea{font:inherit}button{border:0;cursor:pointer}
+
+@keyframes pagePopIn{0%{opacity:0;transform:scale(.85) translateY(30px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.login,.home,.light{animation:pagePopIn .45s cubic-bezier(.175,.885,.32,1.2) forwards;position:relative;z-index:2}
+.logo,.sub,.date,.box,.topic-card,.home-plus,.item,.counter,.card,.add{animation:pagePopIn .5s cubic-bezier(.175,.885,.32,1.275) both}
+.logo{animation-delay:.05s}.sub{animation-delay:.1s}.date{animation-delay:.15s}.box,.topic-list,.list{animation-delay:.25s}.card,.home-actions,.add{animation-delay:.3s}
+
+.login,.home,.att{min-height:100vh;padding:28px 20px 80px;color:#fff;background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%)}
+.logo{text-align:center;font-size:27px;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);-webkit-background-clip:text;color:transparent}
+.sub{text-align:center;color:#789086;font-size:10px;letter-spacing:3px;margin-top:5px}
+.box,.card{max-width:400px;margin:12px auto;padding:20px;border-radius:22px;background:rgba(255,255,255,.055);border:1px solid rgba(73,255,161,.18);box-shadow:0 15px 40px #0005}
+.in{display:flex;align-items:center;gap:10px;margin-bottom:11px;padding:13px;border-radius:13px;background:#ffffff0a;border:1px solid #ffffff12}
+.in input{width:100%;border:0;outline:0;background:transparent;color:#fff}
+.refresh-btn{background:transparent;color:#43ffa9;font-size:18px;padding:0 5px;transition:transform .2s ease}.refresh-btn:active{transform:rotate(180deg) scale(.9)}
+.btn{width:100%;padding:13px;border-radius:13px;background:linear-gradient(135deg,#43ffa9,#00b96b,#d4af37);font-weight:800;color:#03150d;transition:transform .15s ease}.btn:active{transform:scale(.96)}
+.err{display:none;color:#ff9999;font-size:12px;margin:5px 0 10px;text-align:center}
+.date{text-align:center;margin:15px auto;padding:12px;border-radius:15px;background:#ffffff09;border:1px solid #45f5a82b;font-size:12px;color:#8cffc4}
+
+.notice-icon-btn{position:absolute;top:15px;right:15px;width:36px;height:36px;border-radius:50%;background:rgba(67,255,169,.15);border:1px solid rgba(67,255,169,.4);color:#43ffa9;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center;z-index:10;transition:transform .2s ease,background .2s ease}
+.notice-icon-btn:active{transform:scale(.9);background:rgba(67,255,169,.3)}
+.notice-modal-content{line-height:1.6;font-size:13px;color:#d1e6dc}.notice-section-title{font-size:14px;font-weight:800;color:#43ffa9;margin:14px 0 6px;display:flex;align-items:center;gap:6px;border-bottom:1px dashed rgba(67,255,169,.2);padding-bottom:4px}
+.notice-list{margin:0;padding-left:18px}.notice-list li{margin-bottom:6px}
+
+.topic-list{max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.topic-card{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-radius:20px;background:linear-gradient(135deg,#0b3e27,#06120b);border:1px solid #43ffa955;color:#fff;transition:transform .2s cubic-bezier(.175,.885,.32,1.275),box-shadow .2s ease}
+.topic-card:active,.item:active{transform:scale(1.03);box-shadow:0 12px 30px rgba(67,255,169,.3)}
+.topic-info{display:flex;align-items:center;gap:14px;flex:1;cursor:pointer;overflow:hidden}.topic-icon{font-size:26px;width:45px;height:45px;display:flex;align-items:center;justify-content:center;background:#06130d;border-radius:12px;border:1px solid #43ffa933;flex:none}
+.topic-name{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topic-actions{display:flex;gap:6px;flex:none}
+.lock-badge{font-size:11px;background:rgba(67,255,169,.15);color:#43ffa9;padding:4px 8px;border-radius:8px;border:1px solid rgba(67,255,169,.3);flex:none}
+.home-actions{max-width:400px;margin:20px auto 14px;display:flex;justify-content:center}.home-plus{width:100%;height:52px;border-radius:16px;background:linear-gradient(135deg,#f4d27a,#43ffa9,#00b96b);color:#03150d;font-size:16px;font-weight:800;box-shadow:0 8px 25px #0005;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease}.home-plus:active{transform:scale(.97)}
+
+.light{min-height:100vh;padding-bottom:30px;background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%);color:#fff}
+.head{display:flex;align-items:center;gap:8px;padding:25px 18px 14px;font-size:19px;font-weight:800;color:#43ffa9}.head .topic-title-header{background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);-webkit-background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:1px}
+.back{background:none;font-size:28px;color:#43ffa9;transition:transform .15s ease}.back:active{transform:scale(.85)}
+.list{padding:0 17px}.item{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding:13px 10px;border-radius:18px;background:linear-gradient(135deg,#061a10,#0b4b30,#0c7550,#050b08);color:#fff;box-shadow:0 8px 22px #16472d22;border:1px solid rgba(67,255,169,.2);transition:transform .2s cubic-bezier(.175,.885,.32,1.275),box-shadow .2s ease}
+.ico{width:49px;height:49px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#06130d;border:1px solid #55ffad44;font-size:23px;flex:none}.info{flex:1;min-width:0;cursor:pointer}.name{font-weight:800;font-size:15px;color:#fff}.small{font-size:11px;color:#b8dcca;margin-top:3px}.bar{height:3px;margin-top:8px;border-radius:9px;background:#ffffff18;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)}
+.iconbtn{width:32px;height:32px;border-radius:10px;background:#ffffff12;color:#b8ffe0;flex:none;transition:transform .15s ease}.iconbtn:active{transform:scale(.85)}.del{color:#ffaaa9}.add{width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#d4af37,#43ffa9,#00b96b);font-weight:800;color:#03150d;margin-top:4px;transition:transform .15s ease}.add:active{transform:scale(.97)}
+
+.modal{position:fixed;inset:0;background:#000b;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:200}.pop{width:100%;max-width:400px;max-height:92vh;overflow:auto;padding:22px;border-radius:23px;background:linear-gradient(145deg,#07150f,#0c2b1c,#050c08);color:#fff;border:1px solid #49ffa144;animation:popupShow .25s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popupShow{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.pop h2{margin:0 0 5px}.hint{font-size:11px;color:#91a89b;margin-bottom:15px}.editinput{width:100%;padding:13px;border-radius:12px;border:1px solid #49ffa133;background:#ffffff0a;color:#fff;outline:0;margin-bottom:14px}.preview{width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:15px;background:#ffffff0a;font-size:28px;margin-bottom:10px}.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:150px;overflow:auto;margin-bottom:16px}.emojis button{aspect-ratio:1;border-radius:8px;background:#ffffff0a;font-size:20px;transition:transform .15s ease}.emojis button:active{transform:scale(1.2)}.row{display:flex;gap:9px}.row button{flex:1;padding:12px;border-radius:11px;font-weight:800;transition:transform .15s ease}.row button:active{transform:scale(.95)}.cancel{background:#ffffff12;color:#fff}.save{background:#23ee91;color:#03150d}
+
+.att{padding:25px 18px;position:relative;z-index:2}.atthead{display:flex;align-items:center;gap:10px;margin-bottom:24px}.atticon{width:50px;height:50px;border-radius:14px;background:#07160e;border:1px solid #43ffa944;display:flex;align-items:center;justify-content:center;font-size:25px}.atttitle{font-size:22px;font-weight:800}.counter{display:flex;justify-content:space-between;align-items:center;margin:12px 0;padding:16px;border-radius:17px;background:#ffffff09;border:1px solid #49ffa122}.controls{display:flex;align-items:center;gap:14px}.circle{width:32px;height:32px;border-radius:50%;background:#ffffff12;color:#fff;font-size:20px;transition:transform .15s ease}.circle:active{transform:scale(1.2)}.plus{background:#35ee98;color:#03150d}.num{min-width:25px;text-align:center;font-size:23px}.percent{text-align:center;font-size:55px;font-weight:900;margin:18px 0;background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1);-webkit-background-clip:text;color:transparent}.pbar{height:6px;background:#ffffff12;border-radius:9px;overflow:hidden}.pfill{height:100%;background:linear-gradient(90deg,#20ff9a,#42e6ff,#d4af37,#ff75d1)}
+@media(max-width:380px){.emojis{grid-template-columns:repeat(7,1fr)}}
+
+.bottom-nav-tabs{position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;background:rgba(5,12,8,.95);border-top:1px solid rgba(67,255,169,.2);display:flex;justify-content:space-around;padding:8px 10px;backdrop-filter:blur(10px);z-index:100}.nav-tab-btn{flex:1;padding:8px;text-align:center;background:transparent;color:#8aab9e;font-weight:800;font-size:13px;border-radius:12px;transition:all .3s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.nav-tab-btn.active{background:linear-gradient(135deg,#43ffa9,#00b96b);color:#03150d;box-shadow:0 4px 15px rgba(67,255,169,.3)}
+.notes-container{max-width:400px;margin:0 auto}.note-card{background:linear-gradient(135deg,#0b3e27,#06120b);border:1px solid rgba(67,255,169,.3);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;position:relative}.note-date{font-size:10px;color:#43ffa9;font-weight:bold}.note-text{font-size:14px;color:#e0f2eb;white-space:pre-wrap;word-break:break-word;line-height:1.4}.note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.note-textarea{width:100%;min-height:100px;background:rgba(255,255,255,.06);border:1px solid rgba(67,255,169,.3);border-radius:12px;padding:12px;color:#fff;outline:none;resize:vertical;margin-bottom:10px}
+
+/* ================= NATURAL HUMAN SPLASH ================= */
+#startupSplash{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#173d2b 0,#08170f 42%,#020403 100%);transition:opacity .7s ease,visibility .7s ease}
+#startupSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splashGlow{position:absolute;width:280px;height:280px;border-radius:50%;background:#43ffa9;filter:blur(100px);opacity:.13;animation:glowPulse 2.8s ease-in-out infinite alternate}
+@keyframes glowPulse{to{transform:scale(1.35);opacity:.25}}
+.aiScene{position:relative;width:340px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:2}
+
+/* ground */
+.ground{position:absolute;bottom:118px;width:175px;height:24px;border-radius:50%;background:#000;filter:blur(9px);opacity:.55;animation:groundPulse 1.7s ease-in-out infinite}
+@keyframes groundPulse{50%{transform:scaleX(.78);opacity:.38}}
+
+/* human */
+.character{position:absolute;top:34px;width:132px;height:285px;transform-origin:center bottom;animation:humanEntrance 2.8s cubic-bezier(.2,.75,.25,1) forwards, humanIdle 1.2s 3s ease-in-out infinite alternate}
+@keyframes humanEntrance{
+0%{opacity:0;transform:translate(105px,-360px) rotate(8deg) scale(.72)}
+25%{opacity:1;transform:translate(65px,-210px) rotate(3deg) scale(.83)}
+55%{transform:translate(25px,-75px) rotate(-2deg) scale(.95)}
+74%{transform:translate(0,7px) rotate(1deg) scale(1.02)}
+84%{transform:translate(0,-5px) rotate(-.7deg) scale(.985)}
+100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+@keyframes humanIdle{to{transform:translateY(-3px) rotate(.35deg)}}
+
+.headHuman{position:absolute;left:31px;top:0;width:70px;height:78px;border-radius:46% 46% 43% 43%;background:linear-gradient(145deg,#f3bd8d,#c97b55);border:1px solid #f1b58a;box-shadow:0 4px 14px #0008;z-index:8}
+.ear{position:absolute;top:30px;width:12px;height:20px;border-radius:50%;background:#d78d62}.ear.l{left:-7px}.ear.r{right:-7px}
+.hairHuman{position:absolute;left:-2px;top:-6px;width:74px;height:39px;border-radius:48% 55% 35% 28%;background:linear-gradient(145deg,#261914,#0d0907);z-index:10;transform:rotate(-3deg)}
+.hairHuman:after{content:"";position:absolute;right:2px;top:15px;width:22px;height:25px;background:#17100d;border-radius:0 40% 30% 60%;transform:rotate(18deg)}
+.eyeH{position:absolute;top:34px;width:8px;height:10px;border-radius:50%;background:#15110f;z-index:11}.eyeH.l{left:17px}.eyeH.r{right:17px}
+.eyeH:after{content:"";position:absolute;left:2px;top:2px;width:3px;height:3px;border-radius:50%;background:#fff}
+.nose{position:absolute;left:33px;top:40px;width:7px;height:12px;border-right:1px solid #a76046;border-bottom:1px solid #a76046;border-radius:0 0 7px 0}
+.mouthH{position:absolute;left:25px;top:56px;width:20px;height:7px;border-bottom:2px solid #6c3428;border-radius:0 0 15px 15px}
+.neck{position:absolute;left:56px;top:70px;width:20px;height:24px;background:#d4865d;border-radius:5px;z-index:5}
+.torso{position:absolute;left:25px;top:79px;width:82px;height:102px;border-radius:22px 22px 15px 15px;background:linear-gradient(145deg,#0c5533,#052216);border:1px solid #43ffa9;box-shadow:inset 0 0 18px #43ffa920,0 5px 18px #0008;z-index:6}
+.collar{position:absolute;left:30px;top:0;width:22px;height:28px;border-left:2px solid #43ffa9;border-right:2px solid #43ffa9;transform:skew(-5deg)}
+.charLogo{position:absolute;top:38px;left:0;right:0;text-align:center;color:#d4af37;font-size:17px;font-weight:900}
+.armH{position:absolute;top:88px;width:22px;height:92px;border-radius:14px;background:linear-gradient(180deg,#0d5031,#061b10);border:1px solid #43ffa9;transform-origin:top center;z-index:4}
+.armH.l{left:6px;transform:rotate(18deg);animation:armLeft 1.05s 1.5s ease-in-out 2 alternate}
+.armH.r{right:6px;transform:rotate(-28deg);animation:armRight 1.05s 1.5s ease-in-out 2 alternate}
+@keyframes armLeft{to{transform:rotate(35deg)}}@keyframes armRight{to{transform:rotate(-42deg)}}
+.handH{position:absolute;bottom:-10px;left:0;width:20px;height:20px;border-radius:50%;background:#d98d64}
+.legH{position:absolute;top:172px;width:27px;height:88px;border-radius:12px 12px 15px 15px;background:linear-gradient(180deg,#17241d,#050907);border:1px solid #43ffa955;transform-origin:top center;z-index:3}
+.legH.l{left:34px;animation:legL 1.05s 1.55s ease-in-out 2 alternate}.legH.r{right:34px;animation:legR 1.05s 1.55s ease-in-out 2 alternate}
+@keyframes legL{to{transform:rotate(9deg)}}@keyframes legR{to{transform:rotate(-9deg)}}
+.shoeH{position:absolute;bottom:-10px;width:42px;height:18px;border-radius:14px 17px 8px 8px;background:linear-gradient(90deg,#43ffa9,#d4af37);box-shadow:0 0 10px #43ffa944}.legH.l .shoeH{left:-9px}.legH.r .shoeH{right:-9px}
+
+/* backpack follows the human */
+.backpackH{position:absolute;top:123px;left:calc(50% + 30px);width:63px;height:78px;border-radius:17px;background:linear-gradient(145deg,#0c5635,#04170d);border:1px solid #43ffa9;box-shadow:0 0 18px #43ffa933;z-index:2;opacity:0;animation:bagAppear .8s 1.15s cubic-bezier(.2,.8,.25,1) forwards,bagSwing 1.2s 2.4s ease-in-out 1}
+@keyframes bagAppear{0%{opacity:0;transform:translate(45px,-120px) rotate(18deg) scale(.6)}70%{opacity:1;transform:translate(-5px,8px) rotate(-5deg) scale(1.04)}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes bagSwing{50%{transform:translate(-3px,3px) rotate(-7deg)}}
+.backpackH:before{content:"";position:absolute;left:15px;top:-9px;width:29px;height:11px;border:2px solid #43ffa9;border-bottom:0;border-radius:18px 18px 0 0}
+.bagLogoH{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af37;font-weight:900;font-size:18px}
+.bagPocketH{position:absolute;left:12px;bottom:8px;width:37px;height:23px;border:1px solid #43ffa966;border-radius:7px}
+
+/* brand reveal */
+.splashTitle{font-size:26px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);-webkit-background-clip:text;color:transparent;opacity:0;animation:titleReveal .7s 3.35s ease forwards}
+.splashSub{margin-top:7px;font-size:10px;letter-spacing:4px;color:#7eaa96;opacity:0;animation:titleReveal .7s 3.55s ease forwards}
+.splashLoading{width:180px;height:3px;margin:19px auto 0;border-radius:10px;overflow:hidden;background:#ffffff14;opacity:0;animation:titleReveal .5s 3.75s ease forwards}
+.splashLoadingBar{width:0;height:100%;background:linear-gradient(90deg,#43ffa9,#42e6ff,#d4af37);animation:loading 2.25s 3.8s ease forwards}
+@keyframes loading{to{width:100%}}@keyframes titleReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.splashStatus{margin-top:9px;font-size:10px;color:#759486;letter-spacing:1px;opacity:0;animation:titleReveal .5s 3.95s ease forwards}
 </style>
 </head>
-
 <body>
 
-<!-- BACKGROUND AUDIO -->
 <audio id="bgMusic" loop preload="auto">
-  <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+<source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
 </audio>
 
-<!-- MAIN APP -->
 <div id="app"></div>
 
-<!-- SPLASH SCREEN WITH PREMIUM CHARACTER -->
 <div id="startupSplash">
- <div class="splashGlow"></div>
- <div class="aiScene">
-  
-  <!-- ANIMATED AI CHARACTER -->
-  <div class="botWrapper">
-   <div class="botAntenna"></div>
-   <div class="botAntennaBall"></div>
-   <div class="botEars">
-    <div class="ear"></div>
-    <div class="ear"></div>
-   </div>
-   <div class="botHead">
-    <div class="botFace">
-     <div class="botEye"></div>
-     <div class="botEye"></div>
-     <div class="botMouth"></div>
-    </div>
-   </div>
-  </div>
-  <div class="botShadow"></div>
+<div class="splashGlow"></div>
+<div class="aiScene">
 
-  <div class="splashTitle">YOUR ATTENDANCE</div>
-  <div class="splashSub">SMART WORKSPACE</div>
-  <div class="splashLoading">
-   <div class="splashLoadingBar"></div>
-  </div>
-  <div class="splashStatus" id="splashStatus">Preparing your workspace...</div>
+<div class="ground"></div>
+
+<div class="character">
+ <div class="hairHuman"></div>
+ <div class="headHuman">
+  <div class="ear l"></div><div class="ear r"></div>
+  <div class="eyeH l"></div><div class="eyeH r"></div>
+  <div class="nose"></div><div class="mouthH"></div>
  </div>
+ <div class="neck"></div>
+ <div class="torso"><div class="collar"></div><div class="charLogo">YA</div></div>
+ <div class="armH l"><div class="handH"></div></div>
+ <div class="armH r"><div class="handH"></div></div>
+ <div class="legH l"><div class="shoeH"></div></div>
+ <div class="legH r"><div class="shoeH"></div></div>
+</div>
+
+<div class="backpackH">
+ <div class="bagLogoH">YA</div><div class="bagPocketH"></div>
+</div>
+
+<div class="splashTitle">YOUR ATTENDANCE</div>
+<div class="splashSub">SMART WORKSPACE</div>
+<div class="splashLoading"><div class="splashLoadingBar"></div></div>
+<div class="splashStatus" id="splashStatus">Preparing your workspace...</div>
+</div>
 </div>
 
 <script>
-// CURRENT APP VERSION
-const APP_VERSION = "1.0.0";
+const APP_VERSION="1.0.0";
+const VERSION_CHECK_URL="https://raw.githubusercontent.com/username/repository/main/version.json";
+const DEFAULT_UPDATE_URL="https://example.com/download-app.apk";
+let updateAvailable=false,latestUpdateUrl=DEFAULT_UPDATE_URL;
 
-const VERSION_CHECK_URL = "https://raw.githubusercontent.com/username/repository/main/version.json"; 
-const DEFAULT_UPDATE_URL = "https://example.com/download-app.apk";
+const emojis=["📚","🏫","🎓","📖","🧮","🔬","🧪","📐","✏️","📝","⚙️","⚡","🏭","🔌","🔋","💻","🖥️","📱","🔧","🛠️","🧰","☀️","💡","🚆","🌱","🌿","🔥","💧","🚗","🚀","✈️","🏠","🏢","🎯","⭐","💎","🎨","🎵","📡","📊","📈","🌍","🧠","📕","📘","📗","🧑‍🏫","🧑‍🎓"];
+const LOCKED_TOPIC_ID="tuition_default";
+const defaultTopics=[{id:LOCKED_TOPIC_ID,name:"TUITION ATTENDANCE",icon:"📚",isLocked:true}];
 
-let updateAvailable = false;
-let latestUpdateUrl = DEFAULT_UPDATE_URL;
+let topics=load("topics",defaultTopics),currentTopic=null,subjects=[],selectedSubject=null,screen="login",currentHomeTab="attendance",notes=load("user_notes",[]);
+let modalType="",editTargetId=null,editEmoji="📚",musicInterval=null,userInteracted=false;
 
-// EMOJI LIST
-const emojis = [
-"📚","🏫","🎓","📖","🧮","🔬","🧪","📐","✏️","📝",
-"⚙️","⚡","🏭","🔌","🔋","💻","🖥️","📱","🔧","🛠️",
-"🧰","☀️","💡","🚆","🌱","🌿","🔥","💧","🚗","🚀",
-"✈️","🏠","🏢","🎯","⭐","💎","🎨","🎵","📡","📊",
-"📈","🌍","🧠","📕","📘","📗","🧑‍🏫","🧑‍🎓"
-];
+function getUserName(){return localStorage.getItem("userFirstName")||""}
+function setUserName(name){localStorage.setItem("userFirstName",name.trim())}
 
-const LOCKED_TOPIC_ID = "tuition_default";
-
-// DEFAULT TOPICS
-const defaultTopics = [
- { id: LOCKED_TOPIC_ID, name: "TUITION ATTENDANCE", icon: "📚", isLocked: true }
-];
-
-// STATE MANAGEMENT
-let topics = load("topics", defaultTopics);
-let currentTopic = null;
-let subjects = [];
-let selectedSubject = null;
-let screen = "login";
-let currentHomeTab = "attendance"; // "attendance" or "notes"
-let notes = load("user_notes", []); // UNLIMITED NOTES STORAGE
-
-// USER NAME HELPER FUNCTIONS
-function getUserName() {
- return localStorage.getItem("userFirstName") || "";
+function navigateTo(targetScreen,extraData={}){
+ if(history.state?.screen!==targetScreen||history.state?.topicId!==(currentTopic?currentTopic.id:null)||history.state?.subjectId!==(selectedSubject?selectedSubject.id:null)){
+  history.pushState({screen:targetScreen,...extraData},"")
+ }
 }
-
-function setUserName(name) {
- localStorage.setItem("userFirstName", name.trim());
-}
-
-// MODAL STATE
-let modalType = ""; 
-let editTargetId = null;
-let editEmoji = "📚";
-
-// MUSIC CONTROL SYSTEM
-let musicInterval = null;
-let userInteracted = false;
-
-/* ================= HISTORY & BACK BUTTON HANDLING ================= */
-
-function navigateTo(targetScreen, extraData = {}) {
-  if (history.state?.screen !== targetScreen || history.state?.topicId !== (currentTopic ? currentTopic.id : null) || history.state?.subjectId !== (selectedSubject ? selectedSubject.id : null)) {
-    history.pushState({ screen: targetScreen, ...extraData }, "");
-  }
-}
-
-window.addEventListener("popstate", function (event) {
-  if (modalType) {
-    closeModal();
-    return;
-  }
-
-  if (event.state && event.state.screen) {
-    screen = event.state.screen;
-    if (event.state.topicId) {
-      currentTopic = topics.find(t => t.id === event.state.topicId) || null;
-      if (currentTopic) {
-        subjects = loadSubjectsForTopic(currentTopic.id);
-      }
-    } else {
-      currentTopic = null;
-    }
-    
-    if (event.state.subjectId) {
-      selectedSubject = subjects.find(s => s.id === event.state.subjectId) || null;
-    } else {
-      selectedSubject = null;
-    }
-    
-    render(false);
-  } else {
-    goHome(false);
-  }
+window.addEventListener("popstate",function(event){
+ if(modalType){closeModal();return}
+ if(event.state&&event.state.screen){
+  screen=event.state.screen;
+  currentTopic=event.state.topicId?(topics.find(t=>t.id===event.state.topicId)||null):null;
+  if(currentTopic)subjects=loadSubjectsForTopic(currentTopic.id);else subjects=[];
+  selectedSubject=event.state.subjectId?(subjects.find(s=>s.id===event.state.subjectId)||null):null;
+  render(false)
+ }else goHome(false)
 });
 
-function initMusicAutoplay() {
- const handleInteraction = () => {
-  if (!userInteracted) {
-   userInteracted = true;
-   if (screen !== "att") {
-    playMusic(screen === "topic" ? 0.15 : 0.5);
-   }
-  }
+function initMusicAutoplay(){
+ const handleInteraction=()=>{
+  if(!userInteracted){userInteracted=true;if(screen!=="att")playMusic(screen==="topic"?.15:.5)}
  };
- window.addEventListener('click', handleInteraction, { once: true });
- window.addEventListener('touchstart', handleInteraction, { once: true });
+ window.addEventListener("click",handleInteraction,{once:true});
+ window.addEventListener("touchstart",handleInteraction,{once:true});
 }
-
-function playMusic(targetVolume = 0.5) {
- const audio = document.getElementById("bgMusic");
- if (!audio) return;
- 
- if (audio.paused && userInteracted) {
-  audio.play().catch(() => {});
- }
- 
+function playMusic(targetVolume=.5){
+ const audio=document.getElementById("bgMusic");if(!audio)return;
+ if(audio.paused&&userInteracted)audio.play().catch(()=>{});
  clearInterval(musicInterval);
- musicInterval = setInterval(() => {
-  if (Math.abs(audio.volume - targetVolume) < 0.02) {
-   audio.volume = targetVolume;
-   clearInterval(musicInterval);
-  } else if (audio.volume < targetVolume) {
-   audio.volume = Math.min(1, audio.volume + 0.02);
-  } else {
-   audio.volume = Math.max(0, audio.volume - 0.02);
-  }
- }, 50);
+ musicInterval=setInterval(()=>{
+  if(Math.abs(audio.volume-targetVolume)<.02){audio.volume=targetVolume;clearInterval(musicInterval)}
+  else if(audio.volume<targetVolume)audio.volume=Math.min(1,audio.volume+.02);
+  else audio.volume=Math.max(0,audio.volume-.02);
+ },50)
 }
-
-function fadeOutMusic() {
- const audio = document.getElementById("bgMusic");
- if (!audio) return;
- 
+function fadeOutMusic(){
+ const audio=document.getElementById("bgMusic");if(!audio)return;
  clearInterval(musicInterval);
- musicInterval = setInterval(() => {
-  if (audio.volume <= 0.02) {
-   audio.volume = 0;
-   audio.pause();
-   clearInterval(musicInterval);
-  } else {
-   audio.volume = Math.max(0, audio.volume - 0.02);
-  }
- }, 50);
+ musicInterval=setInterval(()=>{
+  if(audio.volume<=.02){audio.volume=0;audio.pause();clearInterval(musicInterval)}
+  else audio.volume=Math.max(0,audio.volume-.02)
+ },50)
 }
+function load(key,defaultValue){
+ try{return JSON.parse(localStorage.getItem(key))||JSON.parse(JSON.stringify(defaultValue))}
+ catch(e){return JSON.parse(JSON.stringify(defaultValue))}
+}
+function saveTopics(){localStorage.setItem("topics",JSON.stringify(topics))}
+function loadSubjectsForTopic(topicId){return load("subjects_"+topicId,[])}
+function saveSubjectsForTopic(topicId){localStorage.setItem("subjects_"+topicId,JSON.stringify(subjects))}
+function saveNotes(){localStorage.setItem("user_notes",JSON.stringify(notes))}
+function esc(s){return String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))}
+function att(topicId,subjectId){return load("att_"+topicId+"_"+subjectId,{total:0,attended:0})}
+function dateBox(){let d=new Date();return `<div class="date">📅 ${d.toLocaleDateString("bn-BD",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</div>`}
+function loggedToday(){const last=localStorage.getItem("lastLoginAt");return last&&Date.now()-Number(last)<12*60*60*1000}
+function markLogin(){localStorage.setItem("lastLoginAt",String(Date.now()))}
+let captchaAnswer=0;
+function makeCaptcha(){const a=Math.floor(Math.random()*10)+1,b=Math.floor(Math.random()*10)+1;captchaAnswer=a+b;return `${a} + ${b} = ?`}
+function refreshCaptcha(){render(false)}
 
-function load(key, defaultValue) {
- try {
-  return JSON.parse(localStorage.getItem(key)) || JSON.parse(JSON.stringify(defaultValue));
- } catch(e) {
-  return JSON.parse(JSON.stringify(defaultValue));
+async function checkAppVersion(){
+ try{const response=await fetch(VERSION_CHECK_URL);if(!response.ok)return;const data=await response.json();if(data.version&&data.version!==APP_VERSION){updateAvailable=true;latestUpdateUrl=data.download_url||DEFAULT_UPDATE_URL}}
+ catch(error){console.log("Version check skipped or offline mode active.")}
+}
+function updateView(){return `<div class="modal" style="z-index:10000000;"><div class="pop" style="text-align:center;"><div style="font-size:45px;margin-bottom:10px;">🚀</div><h2>নতুন আপডেট পাওয়া গেছে!</h2><div class="hint" style="margin-top:10px;font-size:13px;line-height:1.5;">অ্যাপটির একটি নতুন ভার্সন অবমুক্ত করা হয়েছে। নতুন ফিচার ব্যবহার করতে ও অ্যাপটি আনলক করতে এখনই আপডেট করুন।</div><div class="row" style="margin-top:20px;"><button type="button" class="cancel" onclick="closeUpdateModal()">Cancel</button><button type="button" class="save" onclick="performUpdate()">Update Now</button></div></div></div>`}
+function performUpdate(){window.location.href=latestUpdateUrl}
+function closeUpdateModal(){alert("অ্যাপটি ব্যবহার করতে হলে অবশ্যই আপডেট করতে হবে।")}
+function openNoticeModal(){modalType="noticeInfo";render(false)}
+function openAddNoteModal(){modalType="addNote";editTargetId=null;render(false)}
+function openEditNoteModal(id){modalType="editNote";editTargetId=id;render(false)}
+function deleteNote(id){if(confirm("আপনি কি নিশ্চিত যে এই নোটটি মুছে ফেলতে চান?")){notes=notes.filter(n=>n.id!==id);saveNotes();render(false)}}
+
+function login(){
+ const savedName=getUserName();
+ return `<div class="login"><div class="logo">WELCOME TO<br>YOUR ATTENDANCE</div><div class="sub">PERSONAL WORKSPACE</div>${dateBox()}<form class="box" id="loginForm"><div class="in">👤<input id="firstNameInput" type="text" placeholder="Enter 1st Name..." value="${esc(savedName)}" required></div><div class="in">➕<input id="captcha" inputmode="numeric" placeholder="${makeCaptcha()}"><button type="button" class="refresh-btn" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button></div><p id="e" class="err">ভুল তথ্য অথবা ভুল CAPTCHA দিয়েছেন!</p><button class="btn">Sign in</button></form></div>`
+}
+function home(){
+ const userName=getUserName(),welcomeHeader=userName?`WELCOME TO<br>${esc(userName.toUpperCase())}'S ATTENDANCE`:`WELCOME TO<br>YOUR ATTENDANCE`;
+ return `<div class="home"><button class="notice-icon-btn" onclick="openNoticeModal()" title="App Info">ⓘ</button><div class="logo">${welcomeHeader}</div><div class="sub">PERSONAL WORKSPACE</div>${dateBox()}${currentHomeTab==="attendance"?renderAttendanceHub():renderNotesHub()}<div class="bottom-nav-tabs"><button class="nav-tab-btn ${currentHomeTab==="attendance"?"active":""}" onclick="switchHomeTab('attendance')"><span>🏠</span>Home</button><button class="nav-tab-btn ${currentHomeTab==="notes"?"active":""}" onclick="switchHomeTab('notes')"><span>📝</span>Notes</button></div></div>`
+}
+function renderAttendanceHub(){
+ return `<div class="topic-list">${topics.map((t,index)=>{const isLocked=t.id===LOCKED_TOPIC_ID||t.isLocked;return `<div class="topic-card" style="animation-delay:${.2+index*.08}s"><div class="topic-info" onclick="openTopic('${t.id}')"><div class="topic-icon">${t.icon}</div><div class="topic-name">${esc(t.name)}</div></div><div class="topic-actions">${isLocked?`<span class="lock-badge">🔒 Default</span>`:`<button class="iconbtn" onclick="openTopicModal(event,'${t.id}')">✎</button><button class="iconbtn del" onclick="deleteTopic(event,'${t.id}')">×</button>`}</div></div>`}).join("")}</div><div class="home-actions"><button class="home-plus" onclick="openAddTopicModal()"><span>➕ Add New Topic</span></button></div>`
+}
+function renderNotesHub(){
+ return `<div class="notes-container"><div style="margin-bottom:15px;"><button class="add" onclick="openAddNoteModal()">+ Create New Note</button></div>${notes.length===0?`<div style="text-align:center;padding:40px 10px;color:#789086;">কোনো নোট সেভ করা নেই। নতুন নোট লিখতে ওপরের বাটনে ক্লিক করুন!</div>`:""}${notes.map(n=>`<div class="note-card"><div class="note-date">🕒 ${n.date}</div><div class="note-text">${esc(n.text)}</div><div class="note-actions"><button class="iconbtn" onclick="openEditNoteModal('${n.id}')">✎</button><button class="iconbtn del" onclick="deleteNote('${n.id}')">×</button></div></div>`).join("")}</div>`
+}
+function switchHomeTab(tab){currentHomeTab=tab;render(false)}
+function topicView(){
+ if(!currentTopic)return "";
+ return `<div class="light"><div class="head"><button class="back" onclick="goHome()">‹</button><div class="topic-title-header">${currentTopic.icon} ${esc(currentTopic.name)}</div></div><div class="list">${subjects.map((s,index)=>{const a=att(currentTopic.id,s.id),p=a.total?Math.round(a.attended/a.total*100):0;return `<div class="item" style="animation-delay:${.15+index*.05}s"><div class="ico">${s.icon}</div><div class="info" onclick="openAtt('${s.id}')"><div class="name">${esc(s.name)}</div><div class="small">Attended: ${a.attended}/${a.total} (${p}%)</div><div class="bar"><div class="fill" style="width:${p}%"></div></div></div><button class="iconbtn" onclick="openEditSubjectModal('${s.id}')">✎</button><button class="iconbtn del" onclick="deleteSubject('${s.id}')">×</button></div>`}).join("")}<button class="add" onclick="openAddSubjectModal()">+ Add Subject</button></div></div>`
+}
+function attView(){
+ if(!currentTopic||!selectedSubject)return "";
+ const a=att(currentTopic.id,selectedSubject.id),p=a.total?Math.round(a.attended/a.total*100):0;
+ return `<div class="att"><div class="head" style="padding:0 0 15px 0;"><button class="back" onclick="goTopic()">‹</button><div style="font-size:16px;">${currentTopic.icon} ${esc(currentTopic.name)}</div></div><div class="atthead"><div class="atticon">${selectedSubject.icon}</div><div class="atttitle">${esc(selectedSubject.name)}</div></div><div class="counter"><div>Total Classes</div><div class="controls"><button class="circle" onclick="updateAtt(0,-1,false)">-</button><div class="num">${a.total}</div><button class="circle plus" onclick="updateAtt(0,1,false)">+</button></div></div><div class="counter"><div>Classes Attended</div><div class="controls"><button class="circle" onclick="updateAtt(-1,0,false)">-</button><div class="num">${a.attended}</div><button class="circle plus" onclick="updateAtt(1,0,true)">+</button></div></div><div class="percent">${p}%</div><div class="pbar"><div class="pfill" style="width:${p}%"></div></div></div>`
+}
+function modalView(){
+ if(!modalType)return "";
+ if(modalType==="noticeInfo")return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>📢 অ্যাপ নির্দেশিকা ও সুবিধা</h2><div class="hint">Your Attendance - Smart Personal Workspace</div><div class="notice-modal-content"><div class="notice-section-title">🎯 অ্যাপটি মূলত কিসের জন্য তৈরি?</div><p style="margin:4px 0 10px 0;">এই অ্যাপটি মূলত শিক্ষার্থী এবং পেশাজীবীদের উপস্থিতি (Attendance) নিখুঁতভাবে ট্র্যাক করা ও দৈনন্দিন পড়ালেখা/কাজের হিসাব সহজ করার জন্য একটি প্রিমিয়াম পার্সোনাল ওয়ার্কস্পেস হিসেবে তৈরি করা হয়েছে।</p><div class="notice-section-title">⚡ অ্যাপের মূল সুবিধাসমূহ:</div><ul class="notice-list"><li><b>অটো পার্সোনালাইজেশন:</b> লগইন করার পর আপনার নামে ওয়ার্কস্পেস সাজিয়ে নেয়।</li><li><b>ক্লাস পার্সেন্টেজ হিসাব:</b> আপনার উপস্থিতির রিয়েল-টাইম শতক (Percentage) হিসেব করে দেখায়।</li><li><b>কনফেটি সেলিব্রেশন:</b> ক্লাসে উপস্থিতি যুক্ত করলে সুন্দর অ্যানিমেশন সহ সেলিব্রেশন!</li><li><b>আনলিমিটেড নোটস:</b> দৈনন্দিন যেকোনো গুরুত্বপূর্ণ নোট লিখে সেভ, এডিট বা ডিলিট করে রাখতে পারবেন।</li></ul><div class="notice-section-title">🗺️ কোথায় কি পাবেন ও অপশন সমূহের কাজ:</div><ul class="notice-list"><li><b>📚 Topics Card:</b> নির্দিষ্ট ক্যাটাগরি (যেমন: Tuition, College, Coaching)। এখানে ক্লিক করে ভেতরে সাবজেক্ট যুক্ত করা যায়।</li><li><b>➕ Add New Topic:</b> নিজের ইচ্ছেমতো নতুন কোনো টপিক বা ক্যাটাগরি যুক্ত করার সুবিধা।</li><li><b>📖 Subject Details:</b> টপিকের ভেতরে ঢুকে আলাদা আলাদা সাবজেক্ট এবং এর উপস্থিতি ডায়নামিক ভাবে হিসাব করা।</li><li><b>📝 Notes Tab:</b> হোমে থাকা Notes ট্যাবে ক্লিক করে আনলিমিটেড নোট লিখে রাখতে পারবেন।</li><li><b>✎ & × বাটনে কাজ:</b> টপিক, সাবজেক্ট বা নোট এডিট করতে ✎ এবং ডিলিট করতে × ব্যবহার করুন।</li></ul></div><div class="row" style="margin-top:20px;"><button type="button" class="save" style="width:100%;" onclick="closeModal()">ঠিক আছে (Close)</button></div></div></div>`;
+ if(modalType==="addNote"||modalType==="editNote"){
+  let noteText="";if(modalType==="editNote"){const target=notes.find(n=>n.id===editTargetId);if(target)noteText=target.text}
+  return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>${modalType==="addNote"?"Write New Note":"Edit Note"}</h2><div class="hint">Type your note below and save</div><textarea id="noteInput" class="note-textarea" placeholder="Enter note content here...">${esc(noteText)}</textarea><div class="row"><button type="button" class="cancel" onclick="closeModal()">Cancel</button><button type="button" class="save" onclick="saveNoteModal()">Save Note</button></div></div></div>`
  }
+ let title="Add";if(modalType==="addTopic")title="Add New Topic";else if(modalType==="editTopic")title="Edit Topic";else if(modalType==="addSubject")title="Add New Subject";else if(modalType==="editSubject")title="Edit Subject";
+ let currentName="";if(modalType==="editTopic"){const t=topics.find(x=>x.id===editTargetId);if(t)currentName=t.name}else if(modalType==="editSubject"){const s=subjects.find(x=>x.id===editTargetId);if(s)currentName=s.name}
+ return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>${title}</h2><div class="hint">Select an icon and type a title</div><div class="preview">${editEmoji}</div><input type="text" class="editinput" id="modalInput" value="${esc(currentName)}" placeholder="Enter Name..."><div class="emojis">${emojis.map(e=>`<button type="button" onclick="selectEmoji('${e}')">${e}</button>`).join("")}</div><div class="row"><button type="button" class="cancel" onclick="closeModal()">Cancel</button><button type="button" class="save" onclick="saveModal()">Save</button></div></div></div>`
 }
-
-function saveTopics() {
- localStorage.setItem("topics", JSON.stringify(topics));
-}
-
-function loadSubjectsForTopic(topicId) {
- return load("subjects_" + topicId, []);
-}
-
-function saveSubjectsForTopic(topicId) {
- localStorage.setItem("subjects_" + topicId, JSON.stringify(subjects));
-}
-
-function saveNotes() {
- localStorage.setItem("user_notes", JSON.stringify(notes));
-}
-
-function esc(s) {
- return String(s).replace(/[&<>"']/g, x => ({
-  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
- }[x]));
-}
-
-function att(topicId, subjectId) {
- return load("att_" + topicId + "_" + subjectId, {total:0, attended:0});
-}
-
-function dateBox() {
- let d = new Date();
- return `<div class="date">
- 📅 ${d.toLocaleDateString("bn-BD",{
-  year:"numeric", month:"long", day:"numeric", weekday:"long"
- })}
- </div>`;
-}
-
-function loggedToday() {
- const last = localStorage.getItem("lastLoginAt");
- if(!last) return false;
- return Date.now() - Number(last) < 12 * 60 * 60 * 1000;
-}
-
-function markLogin() {
- localStorage.setItem("lastLoginAt", String(Date.now()));
-}
-
-let captchaAnswer = 0;
-
-function makeCaptcha() {
- const a = Math.floor(Math.random() * 10) + 1;
- const b = Math.floor(Math.random() * 10) + 1;
- captchaAnswer = a + b;
- return `${a} + ${b} = ?`;
-}
-
-function refreshCaptcha() {
- render(false);
-}
-
-/* ================= UPDATE SYSTEM ================= */
-
-async function checkAppVersion() {
- try {
-  const response = await fetch(VERSION_CHECK_URL);
-  if (!response.ok) return;
-  const data = await response.json();
-  
-  if (data.version && data.version !== APP_VERSION) {
-   updateAvailable = true;
-   latestUpdateUrl = data.download_url || DEFAULT_UPDATE_URL;
-  }
- } catch (error) {
-  console.log("Version check skipped or offline mode active.");
- }
-}
-
-function updateView() {
- return `
- <div class="modal" style="z-index: 10000000;">
-  <div class="pop" style="text-align: center;">
-   <div style="font-size:45px;margin-bottom:10px;">🚀</div>
-   <h2>নতুন আপডেট পাওয়া গেছে!</h2>
-   <div class="hint" style="margin-top:10px;font-size:13px;line-height:1.5;">
-    অ্যাপটির একটি নতুন ভার্সন অবমুক্ত করা হয়েছে। নতুন ফিচার ব্যবহার করতে ও অ্যাপটি আনলক করতে এখনই আপডেট করুন।
-   </div>
-   <div class="row" style="margin-top:20px;">
-    <button type="button" class="cancel" onclick="closeUpdateModal()">Cancel</button>
-    <button type="button" class="save" onclick="performUpdate()">Update Now</button>
-   </div>
-  </div>
- </div>`;
-}
-
-function performUpdate() {
- window.location.href = latestUpdateUrl;
-}
-
-function closeUpdateModal() {
- alert("অ্যাপটি ব্যবহার করতে হলে অবশ্যই আপডেট করতে হবে।");
-}
-
-/* ================= NOTICE FUNCTIONS ================= */
-
-function openNoticeModal() {
- modalType = "noticeInfo";
- render(false);
-}
-
-/* ================= NOTES LOGIC ================= */
-
-function openAddNoteModal() {
- modalType = "addNote";
- editTargetId = null;
- render(false);
-}
-
-function openEditNoteModal(id) {
- modalType = "editNote";
- editTargetId = id;
- render(false);
-}
-
-function deleteNote(id) {
- if (confirm("আপনি কি নিশ্চিত যে এই নোটটি মুছে ফেলতে চান?")) {
-  notes = notes.filter(n => n.id !== id);
-  saveNotes();
-  render(false);
- }
-}
-
-/* ================= VIEWS ================= */
-
-function login() {
- const savedName = getUserName();
- return `
- <div class="login">
-  <div class="logo">WELCOME TO<br>YOUR ATTENDANCE</div>
-  <div class="sub">PERSONAL WORKSPACE</div>
-  ${dateBox()}
-  <form class="box" id="loginForm">
-   <div class="in">
-    👤
-    <input id="firstNameInput" type="text" placeholder="Enter 1st Name..." value="${esc(savedName)}" required>
-   </div>
-   <div class="in">
-    ➕
-    <input id="captcha" inputmode="numeric" placeholder="${makeCaptcha()}">
-    <button type="button" class="refresh-btn" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button>
-   </div>
-   <p id="e" class="err">ভুল তথ্য অথবা ভুল CAPTCHA দিয়েছেন!</p>
-   <button class="btn">Sign in</button>
-  </form>
- </div>`;
-}
-
-function home() {
- const userName = getUserName();
- const welcomeHeader = userName ? `WELCOME TO<br>${esc(userName.toUpperCase())}'S ATTENDANCE` : `WELCOME TO<br>YOUR ATTENDANCE`;
-
- return `
- <div class="home">
-  <!-- FLOATING CORNER NOTICE BUTTON -->
-  <button class="notice-icon-btn" onclick="openNoticeModal()" title="App Info">ⓘ</button>
-
-  <div class="logo">${welcomeHeader}</div>
-  <div class="sub">PERSONAL WORKSPACE</div>
-  ${dateBox()}
-
-  ${currentHomeTab === 'attendance' ? renderAttendanceHub() : renderNotesHub()}
-
-  <!-- BOTTOM NAVIGATION TABS -->
-  <div class="bottom-nav-tabs">
-   <button class="nav-tab-btn ${currentHomeTab === 'attendance' ? 'active' : ''}" onclick="switchHomeTab('attendance')">
-    <span>🏠</span> Home
-   </button>
-   <button class="nav-tab-btn ${currentHomeTab === 'notes' ? 'active' : ''}" onclick="switchHomeTab('notes')">
-    <span>📝</span> Notes
-   </button>
-  </div>
- </div>`;
-}
-
-function renderAttendanceHub() {
- return `
-  <div class="topic-list">
-   ${topics.map((t, index) => {
-    const isLocked = t.id === LOCKED_TOPIC_ID || t.isLocked;
-    return `
-    <div class="topic-card" style="animation-delay: ${0.2 + (index * 0.08)}s">
-     <div class="topic-info" onclick="openTopic('${t.id}')">
-      <div class="topic-icon">${t.icon}</div>
-      <div class="topic-name">${esc(t.name)}</div>
-     </div>
-     <div class="topic-actions">
-      ${isLocked ? `
-       <span class="lock-badge">🔒 Default</span>
-      ` : `
-       <button class="iconbtn" onclick="openTopicModal(event, '${t.id}')">✎</button>
-       <button class="iconbtn del" onclick="deleteTopic(event, '${t.id}')">×</button>
-      `}
-     </div>
-    </div>`;
-   }).join('')}
-  </div>
-
-  <div class="home-actions">
-   <button class="home-plus" onclick="openAddTopicModal()">
-    <span>➕ Add New Topic</span>
-   </button>
-  </div>`;
-}
-
-function renderNotesHub() {
- return `
-  <div class="notes-container">
-   <div style="margin-bottom: 15px;">
-    <button class="add" onclick="openAddNoteModal()">+ Create New Note</button>
-   </div>
-
-   ${notes.length === 0 ? `
-    <div style="text-align:center; padding: 40px 10px; color: #789086;">
-     কোনো নোট সেভ করা নেই। নতুন নোট লিখতে ওপরের বাটনে ক্লিক করুন!
-    </div>
-   ` : ''}
-
-   ${notes.map(n => `
-    <div class="note-card">
-     <div class="note-date">🕒 ${n.date}</div>
-     <div class="note-text">${esc(n.text)}</div>
-     <div class="note-actions">
-      <button class="iconbtn" onclick="openEditNoteModal('${n.id}')">✎</button>
-      <button class="iconbtn del" onclick="deleteNote('${n.id}')">×</button>
-     </div>
-    </div>
-   `).join('')}
-  </div>`;
-}
-
-function switchHomeTab(tab) {
- currentHomeTab = tab;
- render(false);
-}
-
-function topicView() {
- if (!currentTopic) return '';
- return `
- <div class="light">
-  <div class="head">
-   <button class="back" onclick="goHome()">‹</button>
-   <div class="topic-title-header">${currentTopic.icon} ${esc(currentTopic.name)}</div>
-  </div>
-  <div class="list">
-   ${subjects.map((s, index) => {
-    const a = att(currentTopic.id, s.id);
-    const p = a.total ? Math.round((a.attended / a.total) * 100) : 0;
-    return `
-    <div class="item" style="animation-delay: ${0.15 + (index * 0.05)}s">
-     <div class="ico">${s.icon}</div>
-     <div class="info" onclick="openAtt('${s.id}')">
-      <div class="name">${esc(s.name)}</div>
-      <div class="small">Attended: ${a.attended}/${a.total} (${p}%)</div>
-      <div class="bar"><div class="fill" style="width:${p}%"></div></div>
-     </div>
-     <button class="iconbtn" onclick="openEditSubjectModal('${s.id}')">✎</button>
-     <button class="iconbtn del" onclick="deleteSubject('${s.id}')">×</button>
-    </div>`;
-   }).join('')}
-   <button class="add" onclick="openAddSubjectModal()">+ Add Subject</button>
-  </div>
- </div>`;
-}
-
-function attView() {
- if (!currentTopic || !selectedSubject) return '';
- const a = att(currentTopic.id, selectedSubject.id);
- const p = a.total ? Math.round((a.attended / a.total) * 100) : 0;
-
- return `
- <div class="att">
-  <div class="head" style="padding:0 0 15px 0;">
-   <button class="back" onclick="goTopic()">${esc('‹')}</button>
-   <div style="font-size:16px;">${currentTopic.icon} ${esc(currentTopic.name)}</div>
-  </div>
-  
-  <div class="atthead">
-   <div class="atticon">${selectedSubject.icon}</div>
-   <div class="atttitle">${esc(selectedSubject.name)}</div>
-  </div>
-
-  <!-- টোটাল ক্লাস উপরে দেওয়া হলো -->
-  <div class="counter">
-   <div>Total Classes</div>
-   <div class="controls">
-    <button class="circle" onclick="updateAtt(0, -1, false)">-</button>
-    <div class="num">${a.total}</div>
-    <button class="circle plus" onclick="updateAtt(0, 1, false)">+</button>
-   </div>
-  </div>
-
-  <!-- ক্লাস অ্যাটেনডেন্স নিচে দেওয়া হলো -->
-  <div class="counter">
-   <div>Classes Attended</div>
-   <div class="controls">
-    <button class="circle" onclick="updateAtt(-1, 0, false)">-</button>
-    <div class="num">${a.attended}</div>
-    <button class="circle plus" onclick="updateAtt(1, 0, true)">+</button>
-   </div>
-  </div>
-
-  <div class="percent">${p}%</div>
-  <div class="pbar"><div class="pfill" style="width:${p}%"></div></div>
- </div>`;
-}
-
-function modalView() {
- if (!modalType) return '';
-
- if (modalType === 'noticeInfo') {
-  return `
-  <div class="modal" onclick="closeModal(event)">
-   <div class="pop" onclick="event.stopPropagation()">
-    <h2>📢 অ্যাপ নির্দেশিকা ও সুবিধা</h2>
-    <div class="hint">Your Attendance - Smart Personal Workspace</div>
-    
-    <div class="notice-modal-content">
-     <div class="notice-section-title">🎯 অ্যাপটি মূলত কিসের জন্য তৈরি?</div>
-     <p style="margin: 4px 0 10px 0;">
-      এই অ্যাপটি মূলত শিক্ষার্থী এবং পেশাজীবীদের উপস্থিতি (Attendance) নিখুঁতভাবে ট্র্যাক করা ও দৈনন্দিন পড়ালেখা/কাজের হিসাব সহজ করার জন্য একটি প্রিমিয়াম পার্সোনাল ওয়ার্কস্পেস হিসেবে তৈরি করা হয়েছে।
-     </p>
-
-     <div class="notice-section-title">⚡ অ্যাপের মূল সুবিধাসমূহ:</div>
-     <ul class="notice-list">
-      <li><b>অটো পার্সোনালাইজেশন:</b> লগইন করার পর আপনার নামে ওয়ার্কস্পেস সাজিয়ে নেয়।</li>
-      <li><b>ক্লাস পার্সেন্টেজ হিসাব:</b> আপনার উপস্থিতির রিয়েল-টাইম শতক (Percentage) হিসেব করে দেখায়।</li>
-      <li><b>কনফেটি সেলিব্রেশন:</b> ক্লাসে উপস্থিতি যুক্ত করলে সুন্দর অ্যানিমেশন সহ সেলিব্রেশন!</li>
-      <li><b>আনলিমিটেড নোটস:</b> দৈনন্দিন যেকোনো গুরুত্বপূর্ণ নোট লিখে সেভ, এডিট বা ডিলিট করে রাখতে পারবেন।</li>
-     </ul>
-
-     <div class="notice-section-title">🗺️ কোথায় কি পাবেন ও অপশন সমূহের কাজ:</div>
-     <ul class="notice-list">
-      <li><b>📚 Topics Card:</b> নির্দিষ্ট ক্যাটাগরি (যেমন: Tuition, College, Coaching)। এখানে ক্লিক করে ভেতরে সাবজেক্ট যুক্ত করা যায়।</li>
-      <li><b>➕ Add New Topic:</b> নিজের ইচ্ছেমতো নতুন কোনো টপিক বা ক্যাটাগরি যুক্ত করার সুবিধা।</li>
-      <li><b>📖 Subject Details:</b> টপিকের ভেতরে ঢুকে আলাদা আলাদা সাবজেক্ট এবং এর উপস্থিতি ডায়নামিক ভাবে হিসাব করা।</li>
-      <li><b>📝 Notes Tab:</b> হোমে থাকা 'Notes' ট্যাবে ক্লিক করে আনলিমিটেড নোট লিখে রাখতে পারবেন।</li>
-      <li><b>✎ & × বাটনে কাজ:</b> টপিক, সাবজেক্ট বা নোট এডিট করতে '✎' এবং ডিলিট করতে '×' ব্যবহার করুন।</li>
-     </ul>
-    </div>
-
-    <div class="row" style="margin-top:20px;">
-     <button type="button" class="save" style="width:100%;" onclick="closeModal()">ঠিক আছে (Close)</button>
-    </div>
-   </div>
-  </div>`;
- }
-
- if (modalType === 'addNote' || modalType === 'editNote') {
-  let noteText = "";
-  if (modalType === 'editNote') {
-   const target = notes.find(n => n.id === editTargetId);
-   if (target) noteText = target.text;
-  }
-
-  return `
-  <div class="modal" onclick="closeModal(event)">
-   <div class="pop" onclick="event.stopPropagation()">
-    <h2>${modalType === 'addNote' ? 'Write New Note' : 'Edit Note'}</h2>
-    <div class="hint">Type your note below and save</div>
-    <textarea id="noteInput" class="note-textarea" placeholder="Enter note content here...">${esc(noteText)}</textarea>
-    <div class="row">
-     <button type="button" class="cancel" onclick="closeModal()">Cancel</button>
-     <button type="button" class="save" onclick="saveNoteModal()">Save Note</button>
-    </div>
-   </div>
-  </div>`;
- }
-
- let title = "Add";
- if (modalType === 'addTopic') title = "Add New Topic";
- else if (modalType === 'editTopic') title = "Edit Topic";
- else if (modalType === 'addSubject') title = "Add New Subject";
- else if (modalType === 'editSubject') title = "Edit Subject";
-
- let currentName = "";
- if (modalType === 'editTopic') {
-  const t = topics.find(x => x.id === editTargetId);
-  if (t) currentName = t.name;
- } else if (modalType === 'editSubject') {
-  const s = subjects.find(x => x.id === editTargetId);
-  if (s) currentName = s.name;
- }
-
- return `
- <div class="modal" onclick="closeModal(event)">
-  <div class="pop" onclick="event.stopPropagation()">
-   <h2>${title}</h2>
-   <div class="hint">Select an icon and type a title</div>
-   <div class="preview">${editEmoji}</div>
-   <input type="text" class="editinput" id="modalInput" value="${esc(currentName)}" placeholder="Enter Name...">
-   <div class="emojis">
-    ${emojis.map(e => `<button type="button" onclick="selectEmoji('${e}')">${e}</button>`).join('')}
-   </div>
-   <div class="row">
-    <button type="button" class="cancel" onclick="closeModal()">Cancel</button>
-    <button type="button" class="save" onclick="saveModal()">Save</button>
-   </div>
-  </div>
- </div>`;
-}
-
-/* ================= RENDER & CONTROLLERS ================= */
-
-function render(pushHistory = true) {
- const app = document.getElementById("app");
- let html = "";
-
- if (updateAvailable) {
-  html = updateView();
-  app.innerHTML = html;
-  return;
- }
-
- if (screen === "login") {
-  html = login();
-  playMusic(0.5);
-  if (pushHistory) navigateTo("login");
- } else if (screen === "home") {
-  html = home();
-  playMusic(0.5);
-  if (pushHistory) navigateTo("home");
- } else if (screen === "topic") {
-  html = topicView();
-  playMusic(0.15);
-  if (pushHistory) navigateTo("topic", { topicId: currentTopic ? currentTopic.id : null });
- } else if (screen === "att") {
-  html = attView();
-  fadeOutMusic();
-  if (pushHistory) navigateTo("att", { topicId: currentTopic ? currentTopic.id : null, subjectId: selectedSubject ? selectedSubject.id : null });
- }
-
- html += modalView();
- app.innerHTML = html;
-
- if (screen === "login") {
-  const form = document.getElementById("loginForm");
-  if (form) {
-   form.onsubmit = function(e) {
-    e.preventDefault();
-    const nameVal = document.getElementById("firstNameInput").value.trim();
-    const val = parseInt(document.getElementById("captcha").value, 10);
-    
-    if (nameVal && val === captchaAnswer) {
-     setUserName(nameVal);
-     markLogin();
-     screen = "home";
-     render();
-    } else {
-     document.getElementById("e").style.display = "block";
-    }
-   };
+function render(pushHistory=true){
+ const app=document.getElementById("app");let html="";
+ if(updateAvailable){app.innerHTML=updateView();return}
+ if(screen==="login"){html=login();playMusic(.5);if(pushHistory)navigateTo("login")}
+ else if(screen==="home"){html=home();playMusic(.5);if(pushHistory)navigateTo("home")}
+ else if(screen==="topic"){html=topicView();playMusic(.15);if(pushHistory)navigateTo("topic",{topicId:currentTopic?currentTopic.id:null})}
+ else if(screen==="att"){html=attView();fadeOutMusic();if(pushHistory)navigateTo("att",{topicId:currentTopic?currentTopic.id:null,subjectId:selectedSubject?selectedSubject.id:null})}
+ html+=modalView();app.innerHTML=html;
+ if(screen==="login"){
+  const form=document.getElementById("loginForm");
+  if(form)form.onsubmit=function(e){
+   e.preventDefault();
+   const nameVal=document.getElementById("firstNameInput").value.trim();
+   const val=parseInt(document.getElementById("captcha").value,10);
+   if(nameVal&&val===captchaAnswer){setUserName(nameVal);markLogin();screen="home";render()}
+   else document.getElementById("e").style.display="block";
   }
  }
 }
-
-function openTopic(id) {
- currentTopic = topics.find(t => t.id === id);
- if (currentTopic) {
-  subjects = loadSubjectsForTopic(currentTopic.id);
-  screen = "topic";
-  render();
- }
+function openTopic(id){currentTopic=topics.find(t=>t.id===id);if(currentTopic){subjects=loadSubjectsForTopic(currentTopic.id);screen="topic";render()}}
+function goHome(pushHistory=true){screen="home";currentTopic=null;selectedSubject=null;render(pushHistory)}
+function goTopic(pushHistory=true){screen="topic";selectedSubject=null;render(pushHistory)}
+function openAtt(subId){selectedSubject=subjects.find(s=>s.id===subId);if(selectedSubject){screen="att";render()}}
+function triggerCelebration(){if(typeof confetti==="function")confetti({particleCount:50,spread:60,origin:{y:.2},colors:["#43ffa9","#f4d27a","#42e6ff","#d4af37"]})}
+function updateAtt(attChange,totalChange,isPlus=false){
+ if(!currentTopic||!selectedSubject)return;
+ const key="att_"+currentTopic.id+"_"+selectedSubject.id,data=att(currentTopic.id,selectedSubject.id);
+ data.total=Math.max(0,data.total+totalChange);
+ let newAttended=Math.max(0,data.attended+attChange);if(newAttended>data.total)newAttended=data.total;
+ data.attended=data.attended>data.total?data.total:newAttended;
+ localStorage.setItem(key,JSON.stringify(data));
+ if(isPlus&&attChange>0&&data.attended<=data.total)triggerCelebration();
+ render(false)
+}
+function selectEmoji(e){editEmoji=e;render(false)}
+function openAddTopicModal(){modalType="addTopic";editTargetId=null;editEmoji="📚";render(false)}
+function openTopicModal(e,id){e.stopPropagation();const t=topics.find(x=>x.id===id);if(!t||t.isLocked)return;modalType="editTopic";editTargetId=id;editEmoji=t.icon;render(false)}
+function deleteTopic(e,id){e.stopPropagation();const t=topics.find(x=>x.id===id);if(!t||t.isLocked)return;if(confirm("Are you sure you want to delete this topic?")){topics=topics.filter(x=>x.id!==id);saveTopics();localStorage.removeItem("subjects_"+id);render(false)}}
+function openAddSubjectModal(){modalType="addSubject";editTargetId=null;editEmoji="📖";render(false)}
+function openEditSubjectModal(id){const s=subjects.find(x=>x.id===id);if(!s)return;modalType="editSubject";editTargetId=id;editEmoji=s.icon;render(false)}
+function deleteSubject(id){if(confirm("Are you sure you want to delete this subject?")){subjects=subjects.filter(x=>x.id!==id);saveSubjectsForTopic(currentTopic.id);render(false)}}
+function closeModal(e){modalType="";editTargetId=null;render(false)}
+function saveNoteModal(){
+ const textarea=document.getElementById("noteInput"),val=textarea?textarea.value.trim():"";if(!val)return;
+ const d=new Date(),formattedDate=d.toLocaleString("bn-BD",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+ if(modalType==="addNote")notes.unshift({id:"note_"+Date.now(),text:val,date:formattedDate});
+ else {const target=notes.find(n=>n.id===editTargetId);if(target){target.text=val;target.date=formattedDate+" (Edited)"}}
+ saveNotes();closeModal()
+}
+function saveModal(){
+ const input=document.getElementById("modalInput"),val=input?input.value.trim():"";if(!val)return;
+ if(modalType==="addTopic"){const newTopicId="topic_"+Date.now();topics.push({id:newTopicId,name:val,icon:editEmoji,isLocked:false});saveTopics();localStorage.setItem("subjects_"+newTopicId,JSON.stringify([]))}
+ else if(modalType==="editTopic"){const t=topics.find(x=>x.id===editTargetId);if(t&&!t.isLocked){t.name=val;t.icon=editEmoji;saveTopics()}}
+ else if(modalType==="addSubject"){subjects.push({id:"sub_"+Date.now(),name:val,icon:editEmoji});saveSubjectsForTopic(currentTopic.id)}
+ else if(modalType==="editSubject"){const s=subjects.find(x=>x.id===editTargetId);if(s){s.name=val;s.icon=editEmoji;saveSubjectsForTopic(currentTopic.id)}}
+ closeModal()
 }
 
-function goHome(pushHistory = true) {
- screen = "home";
- currentTopic = null;
- selectedSubject = null;
- render(pushHistory);
-}
-
-function goTopic(pushHistory = true) {
- screen = "topic";
- selectedSubject = null;
- render(pushHistory);
-}
-
-function openAtt(subId) {
- selectedSubject = subjects.find(s => s.id === subId);
- if (selectedSubject) {
-  screen = "att";
-  render();
- }
-}
-
-function triggerCelebration() {
- if (typeof confetti === 'function') {
-  confetti({
-   particleCount: 50,
-   spread: 60,
-   origin: { y: 0.2 },
-   colors: ['#43ffa9', '#f4d27a', '#42e6ff', '#d4af37']
-  });
- }
-}
-
-function updateAtt(attChange, totalChange, isPlus = false) {
- if (!currentTopic || !selectedSubject) return;
- const key = "att_" + currentTopic.id + "_" + selectedSubject.id;
- const data = att(currentTopic.id, selectedSubject.id);
-
- data.total = Math.max(0, data.total + totalChange);
- let newAttended = Math.max(0, data.attended + attChange);
-
- if (newAttended > data.total) {
-  newAttended = data.total;
- }
-
- if (data.attended > data.total) {
-  data.attended = data.total;
- } else {
-  data.attended = newAttended;
- }
-
- localStorage.setItem(key, JSON.stringify(data));
- 
- if (isPlus && attChange > 0 && data.attended <= data.total) {
-  triggerCelebration();
- }
- 
- render(false);
-}
-
-/* MODAL CONTROLLERS */
-
-function selectEmoji(e) {
- editEmoji = e;
- render(false);
-}
-
-function openAddTopicModal() {
- modalType = "addTopic";
- editTargetId = null;
- editEmoji = "📚";
- render(false);
-}
-
-function openTopicModal(e, id) {
- e.stopPropagation();
- const t = topics.find(x => x.id === id);
- if (!t || t.isLocked) return;
- modalType = "editTopic";
- editTargetId = id;
- editEmoji = t.icon;
- render(false);
-}
-
-function deleteTopic(e, id) {
- e.stopPropagation();
- const t = topics.find(x => x.id === id);
- if (!t || t.isLocked) return;
- if (confirm("Are you sure you want to delete this topic?")) {
-  topics = topics.filter(x => x.id !== id);
-  saveTopics();
-  localStorage.removeItem("subjects_" + id);
-  render(false);
- }
-}
-
-function openAddSubjectModal() {
- modalType = "addSubject";
- editTargetId = null;
- editEmoji = "📖";
- render(false);
-}
-
-function openEditSubjectModal(id) {
- const s = subjects.find(x => x.id === id);
- if (!s) return;
- modalType = "editSubject";
- editTargetId = id;
- editEmoji = s.icon;
- render(false);
-}
-
-function deleteSubject(id) {
- if (confirm("Are you sure you want to delete this subject?")) {
-  subjects = subjects.filter(x => x.id !== id);
-  saveSubjectsForTopic(currentTopic.id);
-  render(false);
- }
-}
-
-function closeModal(e) {
- modalType = "";
- editTargetId = null;
- render(false);
-}
-
-function saveNoteModal() {
- const textarea = document.getElementById("noteInput");
- const val = textarea ? textarea.value.trim() : "";
- if (!val) return;
-
- const d = new Date();
- const formattedDate = d.toLocaleString("bn-BD", {
-  year:"numeric", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"
- });
-
- if (modalType === "addNote") {
-  const newNote = {
-   id: "note_" + Date.now(),
-   text: val,
-   date: formattedDate
-  };
-  notes.unshift(newNote);
- } else if (modalType === "editNote") {
-  const target = notes.find(n => n.id === editTargetId);
-  if (target) {
-   target.text = val;
-   target.date = formattedDate + " (Edited)";
-  }
- }
-
- saveNotes();
- closeModal();
-}
-
-function saveModal() {
- const input = document.getElementById("modalInput");
- const val = input ? input.value.trim() : "";
- if (!val) return;
-
- if (modalType === "addTopic") {
-  const newTopicId = "topic_" + Date.now();
-  const newTopic = {
-   id: newTopicId,
-   name: val,
-   icon: editEmoji,
-   isLocked: false
-  };
-  topics.push(newTopic);
-  saveTopics();
-  localStorage.setItem("subjects_" + newTopicId, JSON.stringify([]));
- } else if (modalType === "editTopic") {
-  const t = topics.find(x => x.id === editTargetId);
-  if (t && !t.isLocked) {
-   t.name = val;
-   t.icon = editEmoji;
-   saveTopics();
-  }
- } else if (modalType === "addSubject") {
-  const newSub = {
-   id: "sub_" + Date.now(),
-   name: val,
-   icon: editEmoji
-  };
-  subjects.push(newSub);
-  saveSubjectsForTopic(currentTopic.id);
- } else if (modalType === "editSubject") {
-  const s = subjects.find(x => x.id === editTargetId);
-  if (s) {
-   s.name = val;
-   s.icon = editEmoji;
-   saveSubjectsForTopic(currentTopic.id);
-  }
- }
-
- closeModal();
-}
-
-/* INITIALIZATION */
-
-window.addEventListener("DOMContentLoaded", async () => {
+window.addEventListener("DOMContentLoaded",async function(){
  initMusicAutoplay();
- document.getElementById("splashStatus").innerText = "Checking for updates...";
+ document.getElementById("splashStatus").innerText="Checking for updates...";
  await checkAppVersion();
-
- if (loggedToday()) {
-  screen = "home";
- }
+ if(loggedToday())screen="home";
  render();
-
- setTimeout(() => {
-  const splash = document.getElementById("startupSplash");
-  if (splash) splash.classList.add("hide");
- }, 2500);
+ setTimeout(()=>{const splash=document.getElementById("startupSplash");if(splash)splash.classList.add("hide")},6200);
 });
 </script>
-
 </body>
 </html>
