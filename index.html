@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Arial,sans-serif;background:#050806;position:relative;overflow-x:hidden}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{border:0;cursor:pointer}
 
 /* ================= PAGE OPEN POPUP ANIMATIONS ================= */
@@ -33,87 +33,21 @@ button{border:0;cursor:pointer}
  z-index: 2;
 }
 
-.logo, .sub, .quote, .date, .box, .topic-card, .home-plus, .item, .counter, .card, .add {
+.logo, .sub, .date, .box, .topic-card, .home-plus, .item, .counter, .card, .add {
  animation: pagePopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
 
 .logo { animation-delay: 0.05s; }
 .sub { animation-delay: 0.1s; }
 .date { animation-delay: 0.15s; }
-.quote { animation-delay: 0.2s; }
 .box, .topic-list, .list { animation-delay: 0.25s; }
 .card, .home-actions, .add { animation-delay: 0.3s; }
-
-/* ================= DYNAMIC QUOTES & BACKGROUND MONISHI ================= */
-
-#monishiBg {
- position: fixed;
- top: 0;
- left: 0;
- width: 100vw;
- height: 100vh;
- background-position: center;
- background-repeat: no-repeat;
- background-size: cover;
- opacity: 0.06;
- pointer-events: none;
- z-index: 1;
- transition: opacity 0.8s ease-in-out, background-image 0.8s ease-in-out;
- filter: grayscale(100%) contrast(120%);
-}
-
-.quote-container {
- min-height: 110px;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- text-align: center;
- padding: 10px 15px;
- margin: 5px auto 15px;
- max-width: 420px;
- position: relative;
- z-index: 3;
-}
-
-.monishi-quote {
- font-size: 20px;
- font-weight: 700;
- line-height: 1.5;
- color: #ffffff;
- opacity: 0.35;
- letter-spacing: 0.5px;
- transition: opacity 0.8s ease;
- text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-}
-
-.monishi-author {
- display: flex;
- align-items: center;
- justify-content: center;
- gap: 8px;
- margin-top: 6px;
- font-size: 13px;
- font-weight: 600;
- color: #ffffff;
- opacity: 0.3;
-}
-
-.author-thumb {
- width: 22px;
- height: 22px;
- border-radius: 50%;
- border: 1px solid rgba(255, 255, 255, 0.2);
- object-fit: cover;
- opacity: 0.5;
- filter: grayscale(80%);
-}
 
 /* ================= ORIGINAL APP CSS ================= */
 
 .login,.home,.att{
  min-height:100vh;
- padding:28px 20px;
+ padding:28px 20px 80px;
  color:#fff;
  background:radial-gradient(circle at 15% 5%,#16472d,#0b1710 42%,#050806 100%)
 }
@@ -201,7 +135,7 @@ button{border:0;cursor:pointer}
 
 .date{
  text-align:center;
- margin:15px auto 5px;
+ margin:15px auto 15px;
  padding:12px;
  border-radius:15px;
  background:#ffffff09;
@@ -210,56 +144,29 @@ button{border:0;cursor:pointer}
  color:#8cffc4
 }
 
-/* ================= MODIFIED COMPACT NOTICE BOARD (FOOTER POSITION) ================= */
-.notice-card {
- max-width: 400px;
- margin: 25px auto 10px;
- padding: 8px 12px;
- border-radius: 12px;
- background: rgba(67, 255, 169, 0.05);
- border: 1px solid rgba(67, 255, 169, 0.15);
+/* ================= CORNER FLOATING NOTICE BUTTON ================= */
+.notice-icon-btn {
+ position: absolute;
+ top: 15px;
+ right: 15px;
+ width: 36px;
+ height: 36px;
+ border-radius: 50%;
+ background: rgba(67, 255, 169, 0.15);
+ border: 1px solid rgba(67, 255, 169, 0.4);
+ color: #43ffa9;
+ font-size: 18px;
+ font-weight: bold;
  display: flex;
  align-items: center;
- justify-content: space-between;
- cursor: pointer;
- backdrop-filter: blur(5px);
+ justify-content: center;
+ z-index: 10;
  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.notice-card:active {
- transform: scale(0.98);
- background: rgba(67, 255, 169, 0.1);
-}
-
-.notice-left {
- display: flex;
- align-items: center;
- gap: 8px;
-}
-
-.notice-icon {
- font-size: 14px;
- flex: none;
-}
-
-.notice-text-container {
- display: flex;
- align-items: center;
- gap: 6px;
-}
-
-.notice-title {
- font-size: 12px;
- font-weight: 600;
- color: #a3c2b5;
-}
-
-.notice-badge {
- font-size: 10px;
- color: #43ffa9;
- font-weight: 700;
- text-transform: uppercase;
- letter-spacing: 0.5px;
+.notice-icon-btn:active {
+ transform: scale(0.9);
+ background: rgba(67, 255, 169, 0.3);
 }
 
 /* NOTICE MODAL CUSTOM STYLES */
@@ -719,7 +626,7 @@ button{border:0;cursor:pointer}
  .emojis{grid-template-columns:repeat(7,1fr)}
 }
 
-/* ================= SPLASH CSS ================= */
+/* ================= PREMIUM CHARACTER SPLASH CSS ================= */
 
 #startupSplash{
  position:fixed;
@@ -729,193 +636,172 @@ button{border:0;cursor:pointer}
  align-items:center;
  justify-content:center;
  overflow:hidden;
- background:
- radial-gradient(circle at 50% 38%,#16472d 0%,#08150e 42%,#020403 100%);
- transition:opacity .7s ease,visibility .7s ease
+ background: radial-gradient(circle at 50% 38%,#16472d 0%,#08150e 42%,#020403 100%);
+ transition:opacity .7s ease,visibility .7s ease;
 }
 
 #startupSplash.hide{
  opacity:0;
  visibility:hidden;
- pointer-events:none
+ pointer-events:none;
 }
 
 .splashGlow{
  position:absolute;
- width:260px;
- height:260px;
+ width:280px;
+ height:280px;
  border-radius:50%;
  background:#43ffa9;
- filter:blur(90px);
- opacity:.16;
- animation:splashGlow 2s ease-in-out infinite alternate
+ filter:blur(100px);
+ opacity:.2;
+ animation:splashGlow 2.5s ease-in-out infinite alternate;
 }
 
 @keyframes splashGlow{
- from{transform:scale(.8);opacity:.10}
- to{transform:scale(1.2);opacity:.22}
+ from{transform:scale(.8);opacity:.12;}
+ to{transform:scale(1.3);opacity:.28;}
 }
 
 .aiScene{
  position:relative;
  width:300px;
  text-align:center;
- z-index:2
+ z-index:2;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
 }
 
-.aiRobot{
- position:relative;
- width:118px;
- height:150px;
- margin:0 auto 24px;
- animation:robotFloat 2.2s ease-in-out infinite
+/* PREMIUM 3D BOT CHARACTER ANIMATION */
+.botWrapper {
+ width: 110px;
+ height: 110px;
+ position: relative;
+ margin-bottom: 20px;
+ animation: floatBot 3s ease-in-out infinite alternate;
 }
 
-@keyframes robotFloat{
- 0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-9px)}
+@keyframes floatBot {
+ 0% { transform: translateY(0px) rotate(0deg); }
+ 50% { transform: translateY(-12px) rotate(-2deg); }
+ 100% { transform: translateY(-4px) rotate(2deg); }
 }
 
-.aiHead{
- position:absolute;
- top:5px;
- left:21px;
- width:76px;
- height:72px;
- border-radius:28px 28px 25px 25px;
- background:linear-gradient(145deg,#e8fff5,#9cebc7 45%,#46d89b);
- border:2px solid #72ffc3;
- box-shadow:0 0 20px #43ffa966,inset 0 0 15px #ffffffaa
+.botHead {
+ width: 90px;
+ height: 75px;
+ background: linear-gradient(145deg, #184e32, #0b2116);
+ border: 2px solid #43ffa9;
+ border-radius: 28px;
+ position: absolute;
+ top: 10px;
+ left: 10px;
+ box-shadow: 0 0 25px rgba(67, 255, 169, 0.4), inset 0 0 10px rgba(67, 255, 169, 0.2);
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ flex-direction: column;
+ overflow: hidden;
 }
 
-.aiHair{
- position:absolute;
- top:-7px;
- left:13px;
- width:91px;
- height:38px;
- border-radius:30px 30px 12px 12px;
- background:linear-gradient(135deg,#071b12,#0d4c31,#20d98b);
- border:1px solid #43ffa988
+.botAntenna {
+ width: 4px;
+ height: 16px;
+ background: #43ffa9;
+ position: absolute;
+ top: -14px;
+ left: 53px;
+ border-radius: 2px;
 }
 
-.aiEyes{
- position:absolute;
- top:35px;
- left:18px;
- right:18px;
- display:flex;
- justify-content:space-between
+.botAntennaBall {
+ width: 10px;
+ height: 10px;
+ background: #d4af37;
+ border-radius: 50%;
+ position: absolute;
+ top: -22px;
+ left: 50px;
+ box-shadow: 0 0 10px #d4af37;
+ animation: antennaGlow 1.5s infinite alternate;
 }
 
-.aiEye{
- width:12px;
- height:7px;
- border-radius:50%;
- background:#082c1d;
- box-shadow:0 0 8px #43ffa9;
- animation:blink 4s infinite
+@keyframes antennaGlow {
+ 0% { background: #d4af37; box-shadow: 0 0 5px #d4af37; }
+ 100% { background: #43ffa9; box-shadow: 0 0 15px #43ffa9; }
 }
 
-@keyframes blink{
- 0%,46%,50%,100%{transform:scaleY(1)}
- 48%{transform:scaleY(.15)}
+.botFace {
+ width: 70px;
+ height: 42px;
+ background: #030a06;
+ border-radius: 16px;
+ display: flex;
+ align-items: center;
+ justify-content: space-evenly;
+ border: 1px solid rgba(67, 255, 169, 0.3);
+ position: relative;
 }
 
-.aiSmile{
- position:absolute;
- left:29px;
- bottom:13px;
- width:18px;
- height:8px;
- border-bottom:2px solid #087548;
- border-radius:50%
+.botEye {
+ width: 14px;
+ height: 14px;
+ background: #43ffa9;
+ border-radius: 50%;
+ box-shadow: 0 0 12px #43ffa9;
+ animation: blinkEye 4s infinite;
 }
 
-.aiBody{
- position:absolute;
- top:78px;
- left:28px;
- width:62px;
- height:68px;
- border-radius:22px 22px 15px 15px;
- background:linear-gradient(145deg,#0a3a25,#0c7550,#082016);
- border:1px solid #43ffa988;
- box-shadow:0 10px 25px #0008,inset 0 0 15px #43ffa922
+@keyframes blinkEye {
+ 0%, 90%, 100% { transform: scaleY(1); }
+ 95% { transform: scaleY(0.1); }
 }
 
-.aiCore{
- position:absolute;
- top:20px;
- left:22px;
- width:18px;
- height:18px;
- border-radius:50%;
- background:#43ffa9;
- box-shadow:0 0 8px #43ffa9,0 0 22px #43ffa9;
- animation:corePulse 1.2s infinite
+.botMouth {
+ width: 18px;
+ height: 4px;
+ background: #42e6ff;
+ border-radius: 4px;
+ position: absolute;
+ bottom: 6px;
+ box-shadow: 0 0 8px #42e6ff;
 }
 
-@keyframes corePulse{
- 50%{transform:scale(1.25);opacity:.65}
+.botEars {
+ position: absolute;
+ width: 106px;
+ height: 20px;
+ top: 38px;
+ left: 2px;
+ display: flex;
+ justify-content: space-between;
 }
 
-.aiArm{
- position:absolute;
- top:87px;
- width:18px;
- height:52px;
- border-radius:12px;
- background:linear-gradient(#0c7550,#092719);
- border:1px solid #43ffa955
+.ear {
+ width: 8px;
+ height: 20px;
+ background: #43ffa9;
+ border-radius: 4px;
 }
 
-.aiArm.left{
- left:7px;
- transform:rotate(12deg)
+.botShadow {
+ width: 70px;
+ height: 10px;
+ background: rgba(0, 0, 0, 0.5);
+ border-radius: 50%;
+ margin-top: -10px;
+ margin-bottom: 15px;
+ filter: blur(4px);
+ animation: shadowScale 3s ease-in-out infinite alternate;
 }
 
-.aiArm.right{
- right:7px;
- transform-origin: top center;
- animation: saluteAnim 2.5s ease-in-out infinite;
-}
-
-@keyframes saluteAnim {
- 0% {
-  transform: rotate(-12deg);
- }
- 35%, 65% {
-  transform: translateY(-55px) translateX(-22px) rotate(-135deg);
- }
- 100% {
-  transform: rotate(-12deg);
- }
-}
-
-.data{
- position:absolute;
- width:7px;
- height:7px;
- border-radius:50%;
- background:#43ffa9;
- box-shadow:0 0 12px #43ffa9;
- animation:dataFloat 2.5s infinite
-}
-
-.data.d1{left:25px;top:30px;animation-delay:.2s}
-.data.d2{right:22px;top:55px;animation-delay:.7s}
-.data.d3{left:4px;top:100px;animation-delay:1s}
-.data.d4{right:2px;top:120px;animation-delay:1.4s}
-
-@keyframes dataFloat{
- 0%{transform:translateY(25px) scale(.4);opacity:0}
- 30%{opacity:1}
- 100%{transform:translateY(-45px) scale(-1);opacity:0}
+@keyframes shadowScale {
+ 0% { transform: scale(1); opacity: 0.6; }
+ 100% { transform: scale(0.6); opacity: 0.2; }
 }
 
 .splashTitle{
- font-size:24px;
+ font-size:26px;
  font-weight:900;
  letter-spacing:2px;
  background:linear-gradient(90deg,#f4d27a,#43ffa9,#d4af37);
@@ -957,31 +843,38 @@ button{border:0;cursor:pointer}
  letter-spacing:1px
 }
 
-/* ================= NAVIGATION TABS & GAME STYLES ================= */
-.main-nav-tabs {
+/* ================= BOTTOM NAVIGATION TABS ================= */
+.bottom-nav-tabs {
+ position: fixed;
+ bottom: 0;
+ left: 0;
+ right: 0;
+ max-width: 440px;
+ margin: 0 auto;
+ background: rgba(5, 12, 8, 0.95);
+ border-top: 1px solid rgba(67, 255, 169, 0.2);
  display: flex;
- max-width: 400px;
- margin: 10px auto 15px;
- background: rgba(255,255,255,0.06);
- border-radius: 16px;
- padding: 4px;
- border: 1px solid rgba(67, 255, 169, 0.2);
+ justify-content: space-around;
+ padding: 8px 10px;
+ backdrop-filter: blur(10px);
+ z-index: 100;
 }
 
 .nav-tab-btn {
  flex: 1;
- padding: 10px;
+ padding: 8px;
  text-align: center;
  background: transparent;
  color: #8aab9e;
  font-weight: 800;
- font-size: 14px;
+ font-size: 13px;
  border-radius: 12px;
  transition: all 0.3s ease;
  display: flex;
+ flex-direction: column;
  align-items: center;
  justify-content: center;
- gap: 6px;
+ gap: 4px;
 }
 
 .nav-tab-btn.active {
@@ -990,109 +883,62 @@ button{border:0;cursor:pointer}
  box-shadow: 0 4px 15px rgba(67, 255, 169, 0.3);
 }
 
-.game-card-grid {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 12px;
+/* ================= NOTES SECTION STYLES ================= */
+.notes-container {
  max-width: 400px;
  margin: 0 auto;
 }
 
-.game-card {
- background: linear-gradient(145deg, #0b3e27, #06120b);
+.note-card {
+ background: linear-gradient(135deg,#0b3e27,#06120b);
  border: 1px solid rgba(67, 255, 169, 0.3);
- border-radius: 18px;
- padding: 18px;
- text-align: center;
- cursor: pointer;
- transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.game-card:active {
- transform: scale(0.96);
-}
-
-.game-card-icon {
- font-size: 38px;
- margin-bottom: 8px;
-}
-
-.game-card-title {
- font-size: 15px;
- font-weight: 800;
- color: #fff;
-}
-
-.game-container {
- max-width: 400px;
- margin: 0 auto;
- background: rgba(255,255,255,0.05);
- border-radius: 20px;
- border: 1px solid rgba(67, 255, 169, 0.2);
- padding: 15px;
- text-align: center;
-}
-
-#snakeCanvas {
- background: #030a06;
- border: 2px solid #43ffa9;
- border-radius: 12px;
- display: block;
- margin: 10px auto;
-}
-
-.puzzle-board {
- display: grid;
- grid-template-columns: repeat(4, 1fr);
- gap: 6px;
- max-width: 280px;
- margin: 15px auto;
-}
-
-.puzzle-tile {
- aspect-ratio: 1;
- background: linear-gradient(135deg, #0e5c39, #072b1a);
- border: 1px solid #43ffa966;
- border-radius: 10px;
+ border-radius: 16px;
+ padding: 14px 16px;
+ margin-bottom: 12px;
  display: flex;
- align-items: center;
- justify-content: center;
- font-size: 20px;
- font-weight: 800;
- color: #fff;
- cursor: pointer;
- user-select: none;
-}
-
-.puzzle-tile.empty {
- background: transparent;
- border: 1px dashed rgba(255,255,255,0.1);
-}
-
-.game-btn-controls {
- display: grid;
- grid-template-columns: repeat(3, 1fr);
+ flex-direction: column;
  gap: 8px;
- max-width: 180px;
- margin: 10px auto;
+ position: relative;
 }
 
-.game-btn-controls button {
- background: rgba(255,255,255,0.1);
- color: #fff;
+.note-date {
+ font-size: 10px;
+ color: #43ffa9;
+ font-weight: bold;
+}
+
+.note-text {
+ font-size: 14px;
+ color: #e0f2eb;
+ white-space: pre-wrap;
+ word-break: break-word;
+ line-height: 1.4;
+}
+
+.note-actions {
+ display: flex;
+ justify-content: flex-end;
+ gap: 8px;
+ margin-top: 4px;
+}
+
+.note-textarea {
+ width: 100%;
+ min-height: 100px;
+ background: rgba(255,255,255,0.06);
+ border: 1px solid rgba(67, 255, 169, 0.3);
+ border-radius: 12px;
  padding: 12px;
- font-size: 18px;
- border-radius: 10px;
- border: 1px solid #43ffa944;
+ color: #fff;
+ outline: none;
+ resize: vertical;
+ margin-bottom: 10px;
 }
 
 </style>
 </head>
 
 <body>
-
-<!-- DYNAMIC MONISHI BACKGROUND IMAGE -->
-<div id="monishiBg"></div>
 
 <!-- BACKGROUND AUDIO -->
 <audio id="bgMusic" loop preload="auto">
@@ -1102,29 +948,29 @@ button{border:0;cursor:pointer}
 <!-- MAIN APP -->
 <div id="app"></div>
 
-<!-- SPLASH SCREEN -->
+<!-- SPLASH SCREEN WITH PREMIUM CHARACTER -->
 <div id="startupSplash">
  <div class="splashGlow"></div>
  <div class="aiScene">
-  <div class="aiRobot">
-   <div class="data d1"></div>
-   <div class="data d2"></div>
-   <div class="data d3"></div>
-   <div class="data d4"></div>
-   <div class="aiHead">
-    <div class="aiHair"></div>
-    <div class="aiEyes">
-     <div class="aiEye"></div>
-     <div class="aiEye"></div>
-    </div>
-    <div class="aiSmile"></div>
+  
+  <!-- ANIMATED AI CHARACTER -->
+  <div class="botWrapper">
+   <div class="botAntenna"></div>
+   <div class="botAntennaBall"></div>
+   <div class="botEars">
+    <div class="ear"></div>
+    <div class="ear"></div>
    </div>
-   <div class="aiArm left"></div>
-   <div class="aiArm right"></div>
-   <div class="aiBody">
-    <div class="aiCore"></div>
+   <div class="botHead">
+    <div class="botFace">
+     <div class="botEye"></div>
+     <div class="botEye"></div>
+     <div class="botMouth"></div>
+    </div>
    </div>
   </div>
+  <div class="botShadow"></div>
+
   <div class="splashTitle">YOUR ATTENDANCE</div>
   <div class="splashSub">SMART WORKSPACE</div>
   <div class="splashLoading">
@@ -1143,96 +989,6 @@ const DEFAULT_UPDATE_URL = "https://example.com/download-app.apk";
 
 let updateAvailable = false;
 let latestUpdateUrl = DEFAULT_UPDATE_URL;
-
-// FALLBACK PREVIEW IMAGE
-const FALLBACK_IMAGE = "https://picsum.photos/800/1200?blur=5";
-
-// MONISHI BANIS AND IMAGES LIST
-const monishiList = [
- {
-  quote: "“উঠো, জাগো এবং লক্ষ্যে না পৌঁছানো পর্যন্ত থেমো না।”",
-  author: "স্বামী বিবেকানন্দ",
-  image: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Swami_Vivekananda_1893_Chicago_portrait.jpg"
- },
- {
-  quote: "“যদি তোর ডাক শুনে কেউ না আসে তবে একলা চলো রে।”",
-  author: "রবীন্দ্রনাথ ঠাকুর",
-  image: "https://upload.wikimedia.org/wikipedia/commons/8/8d/Rabindranath_Tagore_in_1909.jpg"
- },
- {
-  quote: "“স্বপ্ন তা নয় যা তুমি ঘুমানোর পর দেখো, স্বপ্ন সেটাই যা তোমাকে ঘুমাতে দেয় না।”",
-  author: "এ.পি.জে. আব্দুল কালাম",
-  image: "https://upload.wikimedia.org/wikipedia/commons/b/b0/A._P._J._Abdul_Kalam.jpg"
- },
- {
-  quote: "“তুমি আমাকে রক্ত দাও, আমি তোমাদের স্বাধীনতা দেব!”",
-  author: "নেতাজি সুভাষচন্দ্র বসু",
-  image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Subhas_Chandra_Bose_NRB.jpg"
- },
- {
-  quote: "“বিদ্যা অপেক্ষা বিনয় প্রধান।”",
-  author: "ঈশ্বরচন্দ্র বিদ্যাসাগর",
-  image: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Ishwar_Chandra_Vidyasagar.jpg"
- },
- {
-  quote: "“অসতো মা সদগময়, তমসো মা জ্যোতির্গময়।”",
-  author: "উপনিষদ বাণী",
-  image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Swami_Vivekananda_1893.jpg"
- }
-];
-
-let currentMonishiIndex = 0;
-let monishiTimer = null;
-
-function startMonishiRotation() {
- if (monishiTimer) clearInterval(monishiTimer);
- updateMonishiDisplay();
- monishiTimer = setInterval(() => {
-  currentMonishiIndex = (currentMonishiIndex + 1) % monishiList.length;
-  updateMonishiDisplay();
- }, 5000);
-}
-
-function updateMonishiDisplay() {
- const bgElem = document.getElementById("monishiBg");
- const quoteTextElem = document.getElementById("quoteText");
- const quoteAuthorElem = document.getElementById("quoteAuthor");
- const current = monishiList[currentMonishiIndex];
-
- const imgSrc = current.image || FALLBACK_IMAGE;
-
- if (screen === "att") {
-  if (bgElem) bgElem.style.backgroundImage = 'none';
-  return;
- }
-
- if (bgElem) {
-  bgElem.style.backgroundImage = `url('${imgSrc}')`;
- }
-
- if (quoteTextElem && quoteAuthorElem) {
-  quoteTextElem.style.opacity = '0';
-  setTimeout(() => {
-   quoteTextElem.innerText = current.quote;
-   quoteAuthorElem.innerHTML = `<img src="${imgSrc}" class="author-thumb" onerror="this.src='${FALLBACK_IMAGE}'" alt="${current.author}"> — ${current.author}`;
-   quoteTextElem.style.opacity = '0.35';
-  }, 300);
- }
-}
-
-function getQuoteContainerHTML() {
- if (screen === "att") return "";
-
- const current = monishiList[currentMonishiIndex];
- const imgSrc = current.image || FALLBACK_IMAGE;
- return `
- <div class="quote-container">
-  <div id="quoteText" class="monishi-quote">${current.quote}</div>
-  <div id="quoteAuthor" class="monishi-author">
-   <img src="${imgSrc}" class="author-thumb" onerror="this.src='${FALLBACK_IMAGE}'" alt="${current.author}"> — ${current.author}
-  </div>
- </div>`;
-}
 
 // EMOJI LIST
 const emojis = [
@@ -1256,8 +1012,8 @@ let currentTopic = null;
 let subjects = [];
 let selectedSubject = null;
 let screen = "login";
-let currentHomeTab = "attendance"; // "attendance" or "game"
-let activeGame = null; // "snake" or "puzzle"
+let currentHomeTab = "attendance"; // "attendance" or "notes"
+let notes = load("user_notes", []); // UNLIMITED NOTES STORAGE
 
 // USER NAME HELPER FUNCTIONS
 function getUserName() {
@@ -1384,6 +1140,10 @@ function saveSubjectsForTopic(topicId) {
  localStorage.setItem("subjects_" + topicId, JSON.stringify(subjects));
 }
 
+function saveNotes() {
+ localStorage.setItem("user_notes", JSON.stringify(notes));
+}
+
 function esc(s) {
  return String(s).replace(/[&<>"']/g, x => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
@@ -1423,7 +1183,7 @@ function makeCaptcha() {
 }
 
 function refreshCaptcha() {
- render();
+ render(false);
 }
 
 /* ================= UPDATE SYSTEM ================= */
@@ -1475,103 +1235,25 @@ function openNoticeModal() {
  render(false);
 }
 
-/* ================= GAMES LOGIC ================= */
+/* ================= NOTES LOGIC ================= */
 
-// SNAKE GAME LOGIC
-let snakeTimer = null;
-let snake = [];
-let food = {x: 0, y: 0};
-let dx = 10, dy = 0;
-let snakeScore = 0;
-
-function startSnakeGame() {
- activeGame = "snake";
- render();
- setTimeout(() => {
-  const canvas = document.getElementById("snakeCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  snake = [{x: 150, y: 150}, {x: 140, y: 150}, {x: 130, y: 150}];
-  dx = 10; dy = 0; snakeScore = 0;
-  generateFood();
-  if (snakeTimer) clearInterval(snakeTimer);
-  snakeTimer = setInterval(() => drawSnakeGame(canvas, ctx), 100);
- }, 100);
+function openAddNoteModal() {
+ modalType = "addNote";
+ editTargetId = null;
+ render(false);
 }
 
-function generateFood() {
- food.x = Math.floor(Math.random() * 28) * 10;
- food.y = Math.floor(Math.random() * 28) * 10;
+function openEditNoteModal(id) {
+ modalType = "editNote";
+ editTargetId = id;
+ render(false);
 }
 
-function changeSnakeDir(direction) {
- if (direction === 'UP' && dy === 0) { dx = 0; dy = -10; }
- if (direction === 'DOWN' && dy === 0) { dx = 0; dy = 10; }
- if (direction === 'LEFT' && dx === 0) { dx = -10; dy = 0; }
- if (direction === 'RIGHT' && dx === 0) { dx = 10; dy = 0; }
-}
-
-function drawSnakeGame(canvas, ctx) {
- if (!canvas) return;
- ctx.fillStyle = "#030a06";
- ctx.fillRect(0, 0, canvas.width, canvas.height);
-
- snake.forEach((part, i) => {
-  ctx.fillStyle = i === 0 ? "#43ffa9" : "#20d98b";
-  ctx.fillRect(part.x, part.y, 9, 9);
- });
-
- ctx.fillStyle = "#f4d27a";
- ctx.fillRect(food.x, food.y, 9, 9);
-
- const head = {x: snake[0].x + dx, y: snake[0].y + dy};
- 
- if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height || snakeSelfCollision(head)) {
-  clearInterval(snakeTimer);
-  alert("Game Over! Score: " + snakeScore);
-  startSnakeGame();
-  return;
- }
-
- snake.unshift(head);
- if (head.x === food.x && head.y === food.y) {
-  snakeScore += 10;
-  const sElem = document.getElementById("snakeScore");
-  if(sElem) sElem.innerText = snakeScore;
-  generateFood();
- } else {
-  snake.pop();
- }
-}
-
-function snakeSelfCollision(head) {
- return snake.some((part, index) => index !== 0 && part.x === head.x && part.y === head.y);
-}
-
-// PUZZLE GAME LOGIC
-let puzzleBoard = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
-
-function startPuzzleGame() {
- activeGame = "puzzle";
- shufflePuzzle();
- render();
-}
-
-function shufflePuzzle() {
- for (let i = puzzleBoard.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [puzzleBoard[i], puzzleBoard[j]] = [puzzleBoard[j], puzzleBoard[i]];
- }
-}
-
-function movePuzzleTile(index) {
- const emptyIdx = puzzleBoard.indexOf(0);
- const validMoves = [index - 1, index + 1, index - 4, index + 4];
- 
- if (validMoves.includes(emptyIdx)) {
-  if ((index % 4 === 0 && emptyIdx === index - 1) || (index % 4 === 3 && emptyIdx === index + 1)) return;
-  [puzzleBoard[index], puzzleBoard[emptyIdx]] = [puzzleBoard[emptyIdx], puzzleBoard[index]];
-  render();
+function deleteNote(id) {
+ if (confirm("আপনি কি নিশ্চিত যে এই নোটটি মুছে ফেলতে চান?")) {
+  notes = notes.filter(n => n.id !== id);
+  saveNotes();
+  render(false);
  }
 }
 
@@ -1583,7 +1265,6 @@ function login() {
  <div class="login">
   <div class="logo">WELCOME TO<br>YOUR ATTENDANCE</div>
   <div class="sub">PERSONAL WORKSPACE</div>
-  ${getQuoteContainerHTML()}
   ${dateBox()}
   <form class="box" id="loginForm">
    <div class="in">
@@ -1607,32 +1288,23 @@ function home() {
 
  return `
  <div class="home">
+  <!-- FLOATING CORNER NOTICE BUTTON -->
+  <button class="notice-icon-btn" onclick="openNoticeModal()" title="App Info">ⓘ</button>
+
   <div class="logo">${welcomeHeader}</div>
   <div class="sub">PERSONAL WORKSPACE</div>
   ${dateBox()}
-  ${getQuoteContainerHTML()}
 
-  <!-- MAIN NAVIGATION TABS -->
-  <div class="main-nav-tabs">
+  ${currentHomeTab === 'attendance' ? renderAttendanceHub() : renderNotesHub()}
+
+  <!-- BOTTOM NAVIGATION TABS -->
+  <div class="bottom-nav-tabs">
    <button class="nav-tab-btn ${currentHomeTab === 'attendance' ? 'active' : ''}" onclick="switchHomeTab('attendance')">
-    🏠 Home
+    <span>🏠</span> Home
    </button>
-   <button class="nav-tab-btn ${currentHomeTab === 'game' ? 'active' : ''}" onclick="switchHomeTab('game')">
-    🎮 Game
+   <button class="nav-tab-btn ${currentHomeTab === 'notes' ? 'active' : ''}" onclick="switchHomeTab('notes')">
+    <span>📝</span> Notes
    </button>
-  </div>
-
-  ${currentHomeTab === 'attendance' ? renderAttendanceHub() : renderGameHub()}
-
-  <!-- COMPACT FOOTER NOTICE BAR -->
-  <div class="notice-card" onclick="openNoticeModal()">
-   <div class="notice-left">
-    <span class="notice-icon">📢</span>
-    <div class="notice-text-container">
-     <span class="notice-title">অ্যাপ নির্দেশিকা ও সুবিধা</span>
-    </div>
-   </div>
-   <span class="notice-badge">INFO ℹ️</span>
   </div>
  </div>`;
 }
@@ -1667,62 +1339,35 @@ function renderAttendanceHub() {
   </div>`;
 }
 
-function renderGameHub() {
- if (activeGame === "snake") {
-  return `
-  <div class="game-container">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <button class="iconbtn" onclick="activeGame=null;render();">‹ Back</button>
-    <div style="font-weight:800;color:#43ffa9;">Score: <span id="snakeScore">0</span></div>
-   </div>
-   <canvas id="snakeCanvas" width="280" height="280"></canvas>
-   <div class="game-btn-controls">
-    <div></div>
-    <button onclick="changeSnakeDir('UP')">▲</button>
-    <div></div>
-    <button onclick="changeSnakeDir('LEFT')">◄</button>
-    <button onclick="changeSnakeDir('DOWN')">▼</button>
-    <button onclick="changeSnakeDir('RIGHT')">►</button>
-   </div>
-  </div>`;
- }
-
- if (activeGame === "puzzle") {
-  return `
-  <div class="game-container">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <button class="iconbtn" onclick="activeGame=null;render();">‹ Back</button>
-    <div style="font-weight:800;color:#43ffa9;">Mind Puzzle</div>
-   </div>
-   <div class="puzzle-board">
-    ${puzzleBoard.map((val, idx) => `
-     <div class="puzzle-tile ${val === 0 ? 'empty' : ''}" onclick="movePuzzleTile(${idx})">
-      ${val !== 0 ? val : ''}
-     </div>
-    `).join('')}
-   </div>
-   <button class="add" onclick="shufflePuzzle();render();">Reset Puzzle</button>
-  </div>`;
- }
-
+function renderNotesHub() {
  return `
-  <div class="game-card-grid">
-   <div class="game-card" onclick="startSnakeGame()">
-    <div class="game-card-icon">🐍</div>
-    <div class="game-card-title">Snake Game</div>
+  <div class="notes-container">
+   <div style="margin-bottom: 15px;">
+    <button class="add" onclick="openAddNoteModal()">+ Create New Note</button>
    </div>
-   <div class="game-card" onclick="startPuzzleGame()">
-    <div class="game-card-icon">🧩</div>
-    <div class="game-card-title">Mind Puzzle</div>
-   </div>
+
+   ${notes.length === 0 ? `
+    <div style="text-align:center; padding: 40px 10px; color: #789086;">
+     কোনো নোট সেভ করা নেই। নতুন নোট লিখতে ওপরের বাটনে ক্লিক করুন!
+    </div>
+   ` : ''}
+
+   ${notes.map(n => `
+    <div class="note-card">
+     <div class="note-date">🕒 ${n.date}</div>
+     <div class="note-text">${esc(n.text)}</div>
+     <div class="note-actions">
+      <button class="iconbtn" onclick="openEditNoteModal('${n.id}')">✎</button>
+      <button class="iconbtn del" onclick="deleteNote('${n.id}')">×</button>
+     </div>
+    </div>
+   `).join('')}
   </div>`;
 }
 
 function switchHomeTab(tab) {
  currentHomeTab = tab;
- activeGame = null;
- if (snakeTimer) clearInterval(snakeTimer);
- render();
+ render(false);
 }
 
 function topicView() {
@@ -1733,7 +1378,6 @@ function topicView() {
    <button class="back" onclick="goHome()">‹</button>
    <div class="topic-title-header">${currentTopic.icon} ${esc(currentTopic.name)}</div>
   </div>
-  ${getQuoteContainerHTML()}
   <div class="list">
    ${subjects.map((s, index) => {
     const a = att(currentTopic.id, s.id);
@@ -1772,8 +1416,6 @@ function attView() {
    <div class="atttitle">${esc(selectedSubject.name)}</div>
   </div>
 
-  ${getQuoteContainerHTML()}
-
   <!-- টোটাল ক্লাস উপরে দেওয়া হলো -->
   <div class="counter">
    <div>Total Classes</div>
@@ -1806,7 +1448,7 @@ function modalView() {
   return `
   <div class="modal" onclick="closeModal(event)">
    <div class="pop" onclick="event.stopPropagation()">
-    <h2>📢 অ্যাপ নোটিস ও নির্দেশিকা</h2>
+    <h2>📢 অ্যাপ নির্দেশিকা ও সুবিধা</h2>
     <div class="hint">Your Attendance - Smart Personal Workspace</div>
     
     <div class="notice-modal-content">
@@ -1818,10 +1460,9 @@ function modalView() {
      <div class="notice-section-title">⚡ অ্যাপের মূল সুবিধাসমূহ:</div>
      <ul class="notice-list">
       <li><b>অটো পার্সোনালাইজেশন:</b> লগইন করার পর আপনার নামে ওয়ার্কস্পেস সাজিয়ে নেয়।</li>
-      <li><b>মনীষী বাণী ও মিউজিক:</b> কাজের মনোযোগ বাড়াতে ব্যাকগ্রাউন্ডে চমৎকার মনীষী বাণী এবং রিল্যাক্সিং ব্যাকগ্রাউন্ড মিউজিক।</li>
       <li><b>ক্লাস পার্সেন্টেজ হিসাব:</b> আপনার উপস্থিতির রিয়েল-টাইম শতক (Percentage) হিসেব করে দেখায়।</li>
       <li><b>কনফেটি সেলিব্রেশন:</b> ক্লাসে উপস্থিতি যুক্ত করলে সুন্দর অ্যানিমেশন সহ সেলিব্রেশন!</li>
-      <li><b>ব্রেইন গেমস:</b> কাজের ফাঁকে ক্লান্তি দূর করতে Snake Game এবং Mind Puzzle গেম সুবিধা।</li>
+      <li><b>আনলিমিটেড নোটস:</b> দৈনন্দিন যেকোনো গুরুত্বপূর্ণ নোট লিখে সেভ, এডিট বা ডিলিট করে রাখতে পারবেন।</li>
      </ul>
 
      <div class="notice-section-title">🗺️ কোথায় কি পাবেন ও অপশন সমূহের কাজ:</div>
@@ -1829,13 +1470,34 @@ function modalView() {
       <li><b>📚 Topics Card:</b> নির্দিষ্ট ক্যাটাগরি (যেমন: Tuition, College, Coaching)। এখানে ক্লিক করে ভেতরে সাবজেক্ট যুক্ত করা যায়।</li>
       <li><b>➕ Add New Topic:</b> নিজের ইচ্ছেমতো নতুন কোনো টপিক বা ক্যাটাগরি যুক্ত করার সুবিধা।</li>
       <li><b>📖 Subject Details:</b> টপিকের ভেতরে ঢুকে আলাদা আলাদা সাবজেক্ট এবং এর উপস্থিতি ডায়নামিক ভাবে হিসাব করা।</li>
-      <li><b>🎮 Game Tab:</b> হোমে থাকা 'Game' ট্যাবে ক্লিক করে Snake Game বা Puzzle খেলে মাইন্ড ফ্রেশ করতে পারবেন।</li>
-      <li><b>✎ & × বাটনে কাজ:</b> টপিক বা সাবজেক্ট এডিট করতে '✎' এবং ডিলিট করতে '×' ব্যবহার করুন।</li>
+      <li><b>📝 Notes Tab:</b> হোমে থাকা 'Notes' ট্যাবে ক্লিক করে আনলিমিটেড নোট লিখে রাখতে পারবেন।</li>
+      <li><b>✎ & × বাটনে কাজ:</b> টপিক, সাবজেক্ট বা নোট এডিট করতে '✎' এবং ডিলিট করতে '×' ব্যবহার করুন।</li>
      </ul>
     </div>
 
     <div class="row" style="margin-top:20px;">
      <button type="button" class="save" style="width:100%;" onclick="closeModal()">ঠিক আছে (Close)</button>
+    </div>
+   </div>
+  </div>`;
+ }
+
+ if (modalType === 'addNote' || modalType === 'editNote') {
+  let noteText = "";
+  if (modalType === 'editNote') {
+   const target = notes.find(n => n.id === editTargetId);
+   if (target) noteText = target.text;
+  }
+
+  return `
+  <div class="modal" onclick="closeModal(event)">
+   <div class="pop" onclick="event.stopPropagation()">
+    <h2>${modalType === 'addNote' ? 'Write New Note' : 'Edit Note'}</h2>
+    <div class="hint">Type your note below and save</div>
+    <textarea id="noteInput" class="note-textarea" placeholder="Enter note content here...">${esc(noteText)}</textarea>
+    <div class="row">
+     <button type="button" class="cancel" onclick="closeModal()">Cancel</button>
+     <button type="button" class="save" onclick="saveNoteModal()">Save Note</button>
     </div>
    </div>
   </div>`;
@@ -1879,8 +1541,6 @@ function modalView() {
 function render(pushHistory = true) {
  const app = document.getElementById("app");
  let html = "";
-
- updateMonishiDisplay();
 
  if (updateAvailable) {
   html = updateView();
@@ -1976,18 +1636,13 @@ function updateAtt(attChange, totalChange, isPlus = false) {
  const key = "att_" + currentTopic.id + "_" + selectedSubject.id;
  const data = att(currentTopic.id, selectedSubject.id);
 
- // নতুন টোটাল ক্লাস হিসাব
  data.total = Math.max(0, data.total + totalChange);
-
- // নতুন অ্যাটেনডেন্স হিসাব করা এবং সীমা নির্ধারণ করা
  let newAttended = Math.max(0, data.attended + attChange);
 
- // লজিক: অ্যাটেনডেন্স কখনই টোটাল ক্লাসের চেয়ে বেশি হতে পারবে না
  if (newAttended > data.total) {
   newAttended = data.total;
  }
 
- // যদি টোটাল ক্লাস কমিয়ে দেওয়া হয় যা বর্তমান অ্যাটেনডেন্সের চেয়ে কম, তাহলে অ্যাটেনডেন্সও স্বয়ংক্রিয়ভাবে কমে যাবে
  if (data.attended > data.total) {
   data.attended = data.total;
  } else {
@@ -2069,6 +1724,35 @@ function closeModal(e) {
  render(false);
 }
 
+function saveNoteModal() {
+ const textarea = document.getElementById("noteInput");
+ const val = textarea ? textarea.value.trim() : "";
+ if (!val) return;
+
+ const d = new Date();
+ const formattedDate = d.toLocaleString("bn-BD", {
+  year:"numeric", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"
+ });
+
+ if (modalType === "addNote") {
+  const newNote = {
+   id: "note_" + Date.now(),
+   text: val,
+   date: formattedDate
+  };
+  notes.unshift(newNote);
+ } else if (modalType === "editNote") {
+  const target = notes.find(n => n.id === editTargetId);
+  if (target) {
+   target.text = val;
+   target.date = formattedDate + " (Edited)";
+  }
+ }
+
+ saveNotes();
+ closeModal();
+}
+
 function saveModal() {
  const input = document.getElementById("modalInput");
  const val = input ? input.value.trim() : "";
@@ -2116,7 +1800,6 @@ function saveModal() {
 
 window.addEventListener("DOMContentLoaded", async () => {
  initMusicAutoplay();
- startMonishiRotation();
  document.getElementById("splashStatus").innerText = "Checking for updates...";
  await checkAppVersion();
 
@@ -2128,7 +1811,7 @@ window.addEventListener("DOMContentLoaded", async () => {
  setTimeout(() => {
   const splash = document.getElementById("startupSplash");
   if (splash) splash.classList.add("hide");
- }, 2200);
+ }, 2500);
 });
 </script>
 
