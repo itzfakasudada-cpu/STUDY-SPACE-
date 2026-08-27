@@ -179,4 +179,238 @@ function getUserName(){return localStorage.getItem("userFirstName")||""}
 function setUserName(name){localStorage.setItem("userFirstName",name.trim())}
 
 function navigateTo(targetScreen,extraData={}){
- if(history.state?.screen!==targetScreen||history.state?.topicId!==(currentTopic?currentTopic.id:null)||history.state?.subjectId!==(se
+ if(history.state?.screen!==targetScreen||history.state?.topicId!==(currentTopic?currentTopic.id:null)||history.state?.subjectId!==(selectedSubject?selectedSubject.id:null)||history.state?.unitId!==(selectedUnit?selectedUnit.id:null)){
+  history.pushState({screen:targetScreen,...extraData},"")
+ }
+}
+window.addEventListener("popstate",function(event){
+ if(modalType){closeModal();return}
+ if(event.state&&event.state.screen){
+  screen=event.state.screen;
+  currentTopic=event.state.topicId?(topics.find(t=>t.id===event.state.topicId)||null):null;
+  if(currentTopic)subjects=loadSubjectsForTopic(currentTopic.id);else subjects=[];
+  selectedSubject=event.state.subjectId?(subjects.find(s=>s.id===event.state.subjectId)||null):null;
+  if(currentTopic&&selectedSubject)units=loadUnitsForSubject(currentTopic.id,selectedSubject.id);else units=[];
+  selectedUnit=event.state.unitId?(units.find(u=>u.id===event.state.unitId)||null):null;
+  render(false)
+ }else goHome(false)
+});
+
+function initMusicAutoplay(){
+ const handleInteraction=()=>{
+  if(!userInteracted){userInteracted=true;if(screen!=="att")playMusic(screen==="topic"||screen==="unit"?.15:.5)}
+ };
+ window.addEventListener("click",handleInteraction,{once:true});
+ window.addEventListener("touchstart",handleInteraction,{once:true});
+}
+function playMusic(targetVolume=.5){
+ const audio=document.getElementById("bgMusic");if(!audio)return;
+ if(audio.paused&&userInteracted)audio.play().catch(()=>{});
+ clearInterval(musicInterval);
+ musicInterval=setInterval(()=>{
+  if(Math.abs(audio.volume-targetVolume)<.02){audio.volume=targetVolume;clearInterval(musicInterval)}
+  else if(audio.volume<targetVolume)audio.volume=Math.min(1,audio.volume+.02);
+  else audio.volume=Math.max(0,audio.volume-.02);
+ },50)
+}
+function fadeOutMusic(){
+ const audio=document.getElementById("bgMusic");if(!audio)return;
+ clearInterval(musicInterval);
+ musicInterval=setInterval(()=>{
+  if(audio.volume<=.02){audio.volume=0;audio.pause();clearInterval(musicInterval)}
+  else audio.volume=Math.max(0,audio.volume-.02)
+ },50)
+}
+function load(key,defaultValue){
+ try{return JSON.parse(localStorage.getItem(key))||JSON.parse(JSON.stringify(defaultValue))}
+ catch(e){return JSON.parse(JSON.stringify(defaultValue))}
+}
+function saveTopics(){localStorage.setItem("topics",JSON.stringify(topics))}
+function loadSubjectsForTopic(topicId){return load("subjects_"+topicId,[])}
+function saveSubjectsForTopic(topicId){localStorage.setItem("subjects_"+topicId,JSON.stringify(subjects))}
+function loadUnitsForSubject(topicId,subjectId){return load("units_"+topicId+"_"+subjectId,[])}
+function saveUnitsForSubject(topicId,subjectId){localStorage.setItem("units_"+topicId+"_"+subjectId,JSON.stringify(units))}
+function saveNotes(){localStorage.setItem("user_notes",JSON.stringify(notes))}
+function esc(s){return String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))}
+
+function att(topicId,subjectId,unitId){
+ return load("att_"+topicId+"_"+subjectId+"_"+unitId,{total:0,attended:0});
+}
+function getSubjectOverallAtt(topicId,subId){
+ const subUnits=loadUnitsForSubject(topicId,subId);
+ let tot=0,attd=0;
+ subUnits.forEach(u=>{
+  const a=att(topicId,subId,u.id);
+  tot+=a.total;attd+=a.attended;
+ });
+ return {total:tot,attended:attd};
+}
+
+function dateBox(){let d=new Date();return `<div class="date">📅 ${d.toLocaleDateString("bn-BD",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</div>`}
+function loggedToday(){const last=localStorage.getItem("lastLoginAt");return last&&Date.now()-Number(last)<12*60*60*1000}
+function markLogin(){localStorage.setItem("lastLoginAt",String(Date.now()))}
+let captchaAnswer=0;
+function makeCaptcha(){const a=Math.floor(Math.random()*10)+1,b=Math.floor(Math.random()*10)+1;captchaAnswer=a+b;return `${a} + ${b} = ?`}
+function refreshCaptcha(){render(false)}
+
+async function checkAppVersion(){
+ try{const response=await fetch(VERSION_CHECK_URL);if(!response.ok)return;const data=await response.json();if(data.version&&data.version!==APP_VERSION){updateAvailable=true;latestUpdateUrl=data.download_url||DEFAULT_UPDATE_URL}}
+ catch(error){console.log("Version check skipped or offline mode active.")}
+}
+function updateView(){return `<div class="modal" style="z-index:10000000;"><div class="pop" style="text-align:center;"><div style="font-size:45px;margin-bottom:10px;">🚀</div><h2>নতুন আপডেট পাওয়া গেছে!</h2><div class="hint" style="margin-top:10px;font-size:13px;line-height:1.5;">অ্যাপটির একটি নতুন ভার্সন অবমুক্ত করা হয়েছে। নতুন ফিচার ব্যবহার করতে ও অ্যাপটি আনলক করতে এখনই আপডেট করুন।</div><div class="row" style="margin-top:20px;"><button type="button" class="cancel" onclick="closeUpdateModal()">Cancel</button><button type="button" class="save" onclick="performUpdate()">Update Now</button></div></div></div>`}
+function performUpdate(){window.location.href=latestUpdateUrl}
+function closeUpdateModal(){alert("অ্যাপটি ব্যবহার করতে হলে অবশ্যই আপডেট করতে হবে।")}
+function openNoticeModal(){modalType="noticeInfo";render(false)}
+function openAddNoteModal(){modalType="addNote";editTargetId=null;render(false)}
+function openEditNoteModal(id){modalType="editNote";editTargetId=id;render(false)}
+function deleteNote(id){if(confirm("আপনি কি নিশ্চিত যে এই নোটটি মুছে ফেলতে চান?")){notes=notes.filter(n=>n.id!==id);saveNotes();render(false)}}
+
+function login(){
+ const savedName=getUserName();
+ return `<div class="login"><div class="logo">WELCOME TO<br>YOUR ATTENDANCE</div><div class="sub">PERSONAL WORKSPACE</div>${dateBox()}<form class="box" id="loginForm"><div class="in">👤<input id="firstNameInput" type="text" placeholder="Enter 1st Name..." value="${esc(savedName)}" required></div><div class="in">➕<input id="captcha" inputmode="numeric" placeholder="${makeCaptcha()}"><button type="button" class="refresh-btn" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button></div><p id="e" class="err">ভুল তথ্য অথবা ভুল CAPTCHA দিয়েছেন!</p><button class="btn">Sign in</button></form></div>`
+}
+function home(){
+ const userName=getUserName(),welcomeHeader=userName?`WELCOME TO<br>${esc(userName.toUpperCase())}'S ATTENDANCE`:`WELCOME TO<br>YOUR ATTENDANCE`;
+ return `<div class="home"><button class="notice-icon-btn" onclick="openNoticeModal()" title="App Info">ⓘ</button><div class="logo">${welcomeHeader}</div><div class="sub">PERSONAL WORKSPACE</div>${dateBox()}${currentHomeTab==="attendance"?renderAttendanceHub():renderNotesHub()}<div class="bottom-nav-tabs"><button class="nav-tab-btn ${currentHomeTab==="attendance"?"active":""}" onclick="switchHomeTab('attendance')"><span>🏠</span>Home</button><button class="nav-tab-btn ${currentHomeTab==="notes"?"active":""}" onclick="switchHomeTab('notes')"><span>📝</span>Notes</button></div></div>`
+}
+function renderAttendanceHub(){
+ return `<div class="topic-list">${topics.map((t,index)=>{const isLocked=t.id===LOCKED_TOPIC_ID||t.isLocked;return `<div class="topic-card" style="animation-delay:${.2+index*.08}s"><div class="topic-info" onclick="openTopic('${t.id}')"><div class="topic-icon">${t.icon}</div><div class="topic-name">${esc(t.name)}</div></div><div class="topic-actions">${isLocked?`<span class="lock-badge">🔒 Default</span>`:`<button class="iconbtn" onclick="openTopicModal(event,'${t.id}')">✎</button><button class="iconbtn del" onclick="deleteTopic(event,'${t.id}')">×</button>`}</div></div>`}).join("")}</div><div class="home-actions"><button class="home-plus" onclick="openAddTopicModal()"><span>➕ Add New Topic</span></button></div>`
+}
+function renderNotesHub(){
+ return `<div class="notes-container"><div style="margin-bottom:15px;"><button class="add" onclick="openAddNoteModal()">+ Create New Note</button></div>${notes.length===0?`<div style="text-align:center;padding:40px 10px;color:#789086;">কোনো নোট সেভ করা নেই। নতুন নোট লিখতে ওপরের বাটনে ক্লিক করুন!</div>`:""}${notes.map(n=>`<div class="note-card"><div class="note-date">🕒 ${n.date}</div><div class="note-text">${esc(n.text)}</div><div class="note-actions"><button class="iconbtn" onclick="openEditNoteModal('${n.id}')">✎</button><button class="iconbtn del" onclick="deleteNote('${n.id}')">×</button></div></div>`).join("")}</div>`
+}
+function switchHomeTab(tab){currentHomeTab=tab;render(false)}
+
+function topicView(){
+ if(!currentTopic)return "";
+ return `<div class="light"><div class="head"><button class="back" onclick="goHome()">‹</button><div class="topic-title-header">${currentTopic.icon} ${esc(currentTopic.name)}</div></div><div class="list">${subjects.map((s,index)=>{const a=getSubjectOverallAtt(currentTopic.id,s.id),p=a.total?Math.round(a.attended/a.total*100):0;return `<div class="item" style="animation-delay:${.15+index*.05}s"><div class="ico">${s.icon}</div><div class="info" onclick="openUnitView('${s.id}')"><div class="name">${esc(s.name)}</div><div class="small">Attended: ${a.attended}/${a.total} (${p}%)</div><div class="bar"><div class="fill" style="width:${p}%"></div></div></div><button class="iconbtn" onclick="openEditSubjectModal('${s.id}')">✎</button><button class="iconbtn del" onclick="deleteSubject('${s.id}')">×</button></div>`}).join("")}<button class="add" onclick="openAddSubjectModal()">+ Add Subject</button></div></div>`
+}
+
+function unitView(){
+ if(!currentTopic||!selectedSubject)return "";
+ return `<div class="light"><div class="head"><button class="back" onclick="goTopic()">‹</button><div class="topic-title-header">${selectedSubject.icon} ${esc(selectedSubject.name)} (UNITS)</div></div><div class="list">${units.map((u,index)=>{const a=att(currentTopic.id,selectedSubject.id,u.id),p=a.total?Math.round(a.attended/a.total*100):0;return `<div class="item" style="animation-delay:${.15+index*.05}s"><div class="ico">${u.icon}</div><div class="info" onclick="openAtt('${u.id}')"><div class="name">${esc(u.name)}</div><div class="small">Attended: ${a.attended}/${a.total} (${p}%)</div><div class="bar"><div class="fill" style="width:${p}%"></div></div></div><button class="iconbtn" onclick="openEditUnitModal('${u.id}')">✎</button><button class="iconbtn del" onclick="deleteUnit('${u.id}')">×</button></div>`}).join("")}<button class="add" onclick="openAddUnitModal()">+ Add New Unit</button></div></div>`
+}
+
+function attView(){
+ if(!currentTopic||!selectedSubject||!selectedUnit)return "";
+ const a=att(currentTopic.id,selectedSubject.id,selectedUnit.id),p=a.total?Math.round(a.attended/a.total*100):0;
+ return `<div class="att"><div class="head" style="padding:0 0 15px 0;"><button class="back" onclick="goUnit()">‹</button><div style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${selectedSubject.icon} ${esc(selectedSubject.name)}</div></div><div class="atthead"><div class="atticon">${selectedUnit.icon}</div><div class="atttitle">${esc(selectedUnit.name)}</div></div><div class="counter"><div>Total Classes</div><div class="controls"><button class="circle" onclick="updateAtt(0,-1,false)">-</button><div class="num">${a.total}</div><button class="circle plus" onclick="updateAtt(0,1,false)">+</button></div></div><div class="counter"><div>Classes Attended</div><div class="controls"><button class="circle" onclick="updateAtt(-1,0,false)">-</button><div class="num">${a.attended}</div><button class="circle plus" onclick="updateAtt(1,0,true)">+</button></div></div><div class="percent">${p}%</div><div class="pbar"><div class="pfill" style="width:${p}%"></div></div></div>`
+}
+
+function modalView(){
+ if(!modalType)return "";
+ if(modalType==="noticeInfo")return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>📢 অ্যাপ নির্দেশিকা ও সুবিধা</h2><div class="hint">Your Attendance - Smart Personal Workspace</div><div class="notice-modal-content"><div class="notice-section-title">🎯 অ্যাপটি মূলত কিসের জন্য তৈরি?</div><p style="margin:4px 0 10px 0;">এই অ্যাপটি মূলত শিক্ষার্থী এবং পেশাজীবীদের উপস্থিতি (Attendance) নিখুঁতভাবে ট্র্যাক করা ও দৈনন্দিন পড়ালেখা/কাজের হিসাব সহজ করার জন্য একটি প্রিমিয়াম পার্সোনাল ওয়ার্কস্পেস হিসেবে তৈরি করা হয়েছে।</p><div class="notice-section-title">⚡ অ্যাপের মূল সুবিধাসমূহ:</div><ul class="notice-list"><li><b>ইউনিট ভিত্তিক ক্লাস ট্র্যাক:</b> সাবজেক্টের ভেতরে নির্দিষ্ট ইউনিট যুক্ত করে ইউনিট ওয়াইজ ক্লাস হিসাব।</li><li><b>ক্লাস পার্সেন্টেজ হিসাব:</b> আপনার উপস্থিতির রিয়েল-টাইম শতক (Percentage) হিসেব করে দেখায়।</li><li><b>কনফেটি সেলিব্রেশন:</b> ক্লাসে উপস্থিতি যুক্ত করলে সুন্দর অ্যানিমেশন সহ সেলিব্রেশন!</li><li><b>আনলিমিটেড নোটস:</b> দৈনন্দিন যেকোনো গুরুত্বপূর্ণ নোট লিখে সেভ, এডিট বা ডিলিট করে রাখতে পারবেন।</li></ul><div class="notice-section-title">🗺️ কোথায় কি পাবেন ও অপশন সমূহের কাজ:</div><ul class="notice-list"><li><b>📚 Topics Card:</b> নির্দিষ্ট ক্যাটাগরি। এখানে ক্লিক করে ভেতরে সাবজেক্ট যুক্ত করা যায়।</li><li><b>📖 Subject & Unit:</b> সাবজেক্টের ভেতরে ইউনিট যুক্ত করে প্রতিটি ইউনিটের ক্লাসের উপস্থিতি ডায়নামিক ভাবে হিসাব করা।</li><li><b>📝 Notes Tab:</b> হোমে থাকা Notes ট্যাবে ক্লিক করে আনলিমিটেড নোট লিখে রাখতে পারবেন।</li><li><b>✎ & × বাটনে কাজ:</b> টপিক, সাবজেক্ট, ইউনিট বা নোট এডিট করতে ✎ এবং ডিলিট করতে × ব্যবহার করুন।</li></ul></div><div class="row" style="margin-top:20px;"><button type="button" class="save" style="width:100%;" onclick="closeModal()">ঠিক আছে (Close)</button></div></div></div>`;
+ if(modalType==="addNote"||modalType==="editNote"){
+  let noteText="";if(modalType==="editNote"){const target=notes.find(n=>n.id===editTargetId);if(target)noteText=target.text}
+  return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>${modalType==="addNote"?"Write New Note":"Edit Note"}</h2><div class="hint">Type your note below and save</div><textarea id="noteInput" class="note-textarea" placeholder="Enter note content here...">${esc(noteText)}</textarea><div class="row"><button type="button" class="cancel" onclick="closeModal()">Cancel</button><button type="button" class="save" onclick="saveNoteModal()">Save Note</button></div></div></div>`
+ }
+ let title="Add";
+ if(modalType==="addTopic")title="Add New Topic";
+ else if(modalType==="editTopic")title="Edit Topic";
+ else if(modalType==="addSubject")title="Add New Subject";
+ else if(modalType==="editSubject")title="Edit Subject";
+ else if(modalType==="addUnit")title="Add New Unit";
+ else if(modalType==="editUnit")title="Edit Unit";
+
+ let currentName="";
+ if(modalType==="editTopic"){const t=topics.find(x=>x.id===editTargetId);if(t)currentName=t.name}
+ else if(modalType==="editSubject"){const s=subjects.find(x=>x.id===editTargetId);if(s)currentName=s.name}
+ else if(modalType==="editUnit"){const u=units.find(x=>x.id===editTargetId);if(u)currentName=u.name}
+
+ return `<div class="modal" onclick="closeModal(event)"><div class="pop" onclick="event.stopPropagation()"><h2>${title}</h2><div class="hint">Select icon & enter title</div><div class="emoji-picker-container"><div class="preview" style="margin-bottom:0">${editEmoji}</div><input type="text" id="emojiCustomInput" class="emoji-picker-input" value="${editEmoji}" maxlength="4" oninput="onCustomEmojiInput(this.value)" placeholder="😀" title="Type any emoji here"></div><input type="text" class="editinput" id="modalInput" value="${esc(currentName)}" placeholder="Enter Name..."><div class="emojis">${emojis.map(e=>`<button type="button" onclick="selectEmoji('${e}')">${e}</button>`).join("")}</div><div class="row"><button type="button" class="cancel" onclick="closeModal()">Cancel</button><button type="button" class="save" onclick="saveModal()">Save</button></div></div></div>`
+}
+function onCustomEmojiInput(val){if(val.trim()){editEmoji=val.trim();const prev=document.querySelector('.preview');if(prev)prev.innerText=editEmoji}}
+
+function render(pushHistory=true){
+ const app=document.getElementById("app");let html="";
+ if(updateAvailable){app.innerHTML=updateView();return}
+ if(screen==="login"){html=login();playMusic(.5);if(pushHistory)navigateTo("login")}
+ else if(screen==="home"){html=home();playMusic(.5);if(pushHistory)navigateTo("home")}
+ else if(screen==="topic"){html=topicView();playMusic(.15);if(pushHistory)navigateTo("topic",{topicId:currentTopic?currentTopic.id:null})}
+ else if(screen==="unit"){html=unitView();playMusic(.15);if(pushHistory)navigateTo("unit",{topicId:currentTopic?currentTopic.id:null,subjectId:selectedSubject?selectedSubject.id:null})}
+ else if(screen==="att"){html=attView();fadeOutMusic();if(pushHistory)navigateTo("att",{topicId:currentTopic?currentTopic.id:null,subjectId:selectedSubject?selectedSubject.id:null,unitId:selectedUnit?selectedUnit.id:null})}
+ html+=modalView();app.innerHTML=html;
+ if(screen==="login"){
+  const form=document.getElementById("loginForm");
+  if(form)form.onsubmit=function(e){
+   e.preventDefault();
+   const nameVal=document.getElementById("firstNameInput").value.trim();
+   const val=parseInt(document.getElementById("captcha").value,10);
+   if(nameVal&&val===captchaAnswer){setUserName(nameVal);markLogin();screen="home";render()}
+   else document.getElementById("e").style.display="block";
+  }
+ }
+}
+
+function openTopic(id){currentTopic=topics.find(t=>t.id===id);if(currentTopic){subjects=loadSubjectsForTopic(currentTopic.id);screen="topic";render()}}
+function goHome(pushHistory=true){screen="home";currentTopic=null;selectedSubject=null;selectedUnit=null;render(pushHistory)}
+function goTopic(pushHistory=true){screen="topic";selectedSubject=null;selectedUnit=null;render(pushHistory)}
+function goUnit(pushHistory=true){screen="unit";selectedUnit=null;render(pushHistory)}
+
+function openUnitView(subId){
+ selectedSubject=subjects.find(s=>s.id===subId);
+ if(selectedSubject){
+  units=loadUnitsForSubject(currentTopic.id,selectedSubject.id);
+  screen="unit";
+  render();
+ }
+}
+
+function openAtt(unitId){selectedUnit=units.find(u=>u.id===unitId);if(selectedUnit){screen="att";render()}}
+function triggerCelebration(){if(typeof confetti==="function")confetti({particleCount:50,spread:60,origin:{y:.2},colors:["#43ffa9","#f4d27a","#42e6ff","#d4af37"]})}
+
+function updateAtt(attChange,totalChange,isPlus=false){
+ if(!currentTopic||!selectedSubject||!selectedUnit)return;
+ const key="att_"+currentTopic.id+"_"+selectedSubject.id+"_"+selectedUnit.id,data=att(currentTopic.id,selectedSubject.id,selectedUnit.id);
+ data.total=Math.max(0,data.total+totalChange);
+ let newAttended=Math.max(0,data.attended+attChange);if(newAttended>data.total)newAttended=data.total;
+ data.attended=data.attended>data.total?data.total:newAttended;
+ localStorage.setItem(key,JSON.stringify(data));
+ if(isPlus&&attChange>0&&data.attended<=data.total)triggerCelebration();
+ render(false)
+}
+
+function selectEmoji(e){editEmoji=e;render(false)}
+function openAddTopicModal(){modalType="addTopic";editTargetId=null;editEmoji="📚";render(false)}
+function openTopicModal(e,id){e.stopPropagation();const t=topics.find(x=>x.id===id);if(!t||t.isLocked)return;modalType="editTopic";editTargetId=id;editEmoji=t.icon;render(false)}
+function deleteTopic(e,id){e.stopPropagation();const t=topics.find(x=>x.id===id);if(!t||t.isLocked)return;if(confirm("Are you sure you want to delete this topic?")){topics=topics.filter(x=>x.id!==id);saveTopics();localStorage.removeItem("subjects_"+id);render(false)}}
+
+function openAddSubjectModal(){modalType="addSubject";editTargetId=null;editEmoji="📖";render(false)}
+function openEditSubjectModal(id){const s=subjects.find(x=>x.id===id);if(!s)return;modalType="editSubject";editTargetId=id;editEmoji=s.icon;render(false)}
+function deleteSubject(id){if(confirm("Are you sure you want to delete this subject?")){subjects=subjects.filter(x=>x.id!==id);saveSubjectsForTopic(currentTopic.id);render(false)}}
+
+function openAddUnitModal(){modalType="addUnit";editTargetId=null;editEmoji="📝";render(false)}
+function openEditUnitModal(id){const u=units.find(x=>x.id===id);if(!u)return;modalType="editUnit";editTargetId=id;editEmoji=u.icon;render(false)}
+function deleteUnit(id){if(confirm("Are you sure you want to delete this unit?")){units=units.filter(x=>x.id!==id);saveUnitsForSubject(currentTopic.id,selectedSubject.id);render(false)}}
+
+function closeModal(e){modalType="";editTargetId=null;render(false)}
+function saveNoteModal(){
+ const textarea=document.getElementById("noteInput"),val=textarea?textarea.value.trim():"";if(!val)return;
+ const d=new Date(),formattedDate=d.toLocaleString("bn-BD",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+ if(modalType==="addNote")notes.unshift({id:"note_"+Date.now(),text:val,date:formattedDate});
+ else {const target=notes.find(n=>n.id===editTargetId);if(target){target.text=val;target.date=formattedDate+" (Edited)"}}
+ saveNotes();closeModal()
+}
+
+function saveModal(){
+ const input=document.getElementById("modalInput"),val=input?input.value.trim():"";if(!val)return;
+ if(modalType==="addTopic"){const newTopicId="topic_"+Date.now();topics.push({id:newTopicId,name:val,icon:editEmoji,isLocked:false});saveTopics();localStorage.setItem("subjects_"+newTopicId,JSON.stringify([]))}
+ else if(modalType==="editTopic"){const t=topics.find(x=>x.id===editTargetId);if(t&&!t.isLocked){t.name=val;t.icon=editEmoji;saveTopics()}}
+ else if(modalType==="addSubject"){subjects.push({id:"sub_"+Date.now(),name:val,icon:editEmoji});saveSubjectsForTopic(currentTopic.id)}
+ else if(modalType==="editSubject"){const s=subjects.find(x=>x.id===editTargetId);if(s){s.name=val;s.icon=editEmoji;saveSubjectsForTopic(currentTopic.id)}}
+ else if(modalType==="addUnit"){units.push({id:"unit_"+Date.now(),name:val,icon:editEmoji});saveUnitsForSubject(currentTopic.id,selectedSubject.id)}
+ else if(modalType==="editUnit"){const u=units.find(x=>x.id===editTargetId);if(u){u.name=val;u.icon=editEmoji;saveUnitsForSubject(currentTopic.id,selectedSubject.id)}}
+ closeModal()
+}
+
+window.addEventListener("DOMContentLoaded",async function(){
+ initMusicAutoplay();
+ document.getElementById("splashStatus").innerText="Checking for updates...";
+ await checkAppVersion();
+ if(loggedToday())screen="home";
+ render();
+ setTimeout(()=>{const splash=document.getElementById("startupSplash");if(splash)splash.classList.add("hide")},6200);
+});
+</script>
+</body>
+</html>
